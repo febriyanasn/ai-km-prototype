@@ -930,6 +930,241 @@ h1, h2, h3 { overflow-wrap: break-word; }
   80% { transform: scale(1.08); }
   100% { transform: scale(1); opacity: 1; }
 }
+@keyframes kmDotPulse {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* ===== CONTEXTUAL RAG FOLLOW-UP CHAT ===== */
+.chat-followup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--white);
+  border: 1px solid var(--sage-border);
+}
+.chat-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+.chat-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.chat-head-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.chat-empty-hint {
+  background: var(--sage-bg);
+  border: 1px dashed var(--sage-border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+.chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  animation: kmFadeUp 0.22s ease;
+}
+.chat-msg-user {
+  justify-content: flex-end;
+}
+.chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--sage-pill);
+  border: 1px solid var(--sage-border);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.chat-bubble {
+  max-width: 88%;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.chat-bubble-user {
+  background: var(--primary);
+  color: var(--white);
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble-user .chat-sender,
+.chat-bubble-user .chat-time {
+  color: rgba(255, 255, 255, 0.82);
+}
+.chat-bubble-ai {
+  background: var(--sage-bg);
+  border: 1px solid var(--sage-border);
+  color: var(--text);
+  border-top-left-radius: 4px;
+  flex: 1 1 auto;
+}
+.chat-bubble-warn {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+}
+.chat-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.chat-sender {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.02em;
+}
+.chat-time {
+  font-size: 11px;
+  color: var(--muted);
+}
+.chat-body {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.chat-sources-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-light);
+}
+.chat-source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  background: var(--white);
+  border: 1px solid var(--sage-border);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--primary);
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.3;
+  transition: all 0.14s ease;
+}
+.chat-source-chip:hover {
+  background: var(--sage-pill);
+  border-color: var(--primary);
+}
+.chat-escalation-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(178, 106, 0, 0.22);
+}
+.chat-thinking {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.chat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  animation: kmDotPulse 1.1s infinite ease-in-out;
+}
+.chat-dots span:nth-child(2) { animation-delay: 0.18s; }
+.chat-dots span:nth-child(3) { animation-delay: 0.36s; }
+.followup-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.followup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.followup-chip {
+  font-size: 12px;
+  padding: 6px 12px;
+  text-align: left;
+  max-width: 100%;
+}
+.chat-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sage-bg);
+  border: 1.5px solid var(--sage-border);
+  border-radius: 10px;
+  padding: 6px 6px 6px 12px;
+  width: 100%;
+  min-width: 0;
+}
+.chat-composer:focus-within {
+  border-color: var(--primary);
+  background: var(--white);
+}
+.chat-composer input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.chat-composer .btn {
+  flex-shrink: 0;
+}
 
 /* ===== MOBILE (iPhone / native phones) =====
    Rules sit in @media (max-width: 768px) / (max-width: 480px) for real phones and are mirrored with the
@@ -1007,6 +1242,15 @@ h1, h2, h3 { overflow-wrap: break-word; }
   .login-screen { padding:12px 0; }
   .login-card { padding:26px 18px; gap:18px; overflow-wrap:anywhere; }
   .pw-toggle { font-size:12px; }
+  .chat-thread { max-height:380px; }
+  .chat-bubble { max-width:92%; padding:10px 12px; }
+  .chat-avatar { width:24px; height:24px; font-size:11px; }
+  .chat-source-chip { white-space:normal; width:100%; justify-content:space-between; }
+  .followup-chips { flex-direction:column; align-items:stretch; }
+  .followup-chip { width:100%; }
+  .chat-composer { flex-direction:column; align-items:stretch; padding:8px; gap:8px; }
+  .chat-composer input { width:100%; min-height:42px; padding:0 4px; font-size:16px; }
+  .chat-composer .btn { width:100%; }
 }
 @media (max-width: 480px) {
   .header { padding:10px; gap:8px; }
@@ -1083,6 +1327,15 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .app-frame.mobile .search-hero .chips-wrap { flex-direction:column; align-items:stretch; width:100%; }
 .app-frame.mobile .search-hero .chip { width:100%; }
 .app-frame.mobile .timeline-panel { padding:12px; }
+.app-frame.mobile .chat-thread { max-height:380px; }
+.app-frame.mobile .chat-bubble { max-width:92%; padding:10px 12px; }
+.app-frame.mobile .chat-avatar { width:24px; height:24px; font-size:11px; }
+.app-frame.mobile .chat-source-chip { white-space:normal; width:100%; justify-content:space-between; }
+.app-frame.mobile .followup-chips { flex-direction:column; align-items:stretch; }
+.app-frame.mobile .followup-chip { width:100%; }
+.app-frame.mobile .chat-composer { flex-direction:column; align-items:stretch; padding:8px; gap:8px; }
+.app-frame.mobile .chat-composer input { width:100%; min-height:42px; padding:0 4px; font-size:16px; }
+.app-frame.mobile .chat-composer .btn { width:100%; }
 
   </style>
 </head>
@@ -1445,6 +1698,7 @@ window.KMData = {
 
   assistantKnowledge: {
     sppd: {
+      topicLabel: "SOP Perjalanan Dinas (v3.0)",
       question: "Berapa batas biaya penginapan untuk perjalanan dinas luar kota?",
       answerHtml: `Untuk perjalanan dinas luar kota, batas biaya penginapan ditetapkan berdasarkan golongan pegawai. Pegawai operasional dan staf (Golongan I–II) mendapatkan batas maksimal <strong>Rp 650.000 per malam</strong>, sedangkan supervisor dan manajer (Golongan III–IV) maksimal <strong>Rp 950.000 per malam</strong> <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>. Selain penginapan, pegawai berhak atas uang makan harian sebesar <strong>Rp 200.000 per hari kerja</strong> melalui klaim digital di portal SDM <button class="cite" data-action="open-doc" data-version="3.0">[2]</button>. Pastikan pengajuan dilakukan minimal H-3 kerja memakai Templat SPPD v2.1 dan kuitansi diunggah maksimal H+5 kerja <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.`,
       sources: [
@@ -1468,9 +1722,66 @@ window.KMData = {
       related: [
         { label: "Templat SPPD (Versi 2.1)", action: "download-template" },
         { label: "Contoh Pengajuan SPPD", action: "open-example" }
+      ],
+      followUpSuggestions: [
+        "Apa syarat berkas dan batas waktu klaim SPPD?",
+        "Apa bedanya aturan SPPD v3.0 dengan versi lama?",
+        "Bagaimana jika harga hotel melebihi batas plafon?"
+      ],
+      followUps: [
+        {
+          id: "sppd-berkas",
+          pattern: "berkas|kuitansi|klaim|syarat|lampir|unggah|upload|dokumen|h\\+5|h-3|templat|form|alur|cara|pengajuan",
+          grounded: true,
+          answerHtml: `Sesuai alur resmi pada <strong>SOP Perjalanan Dinas v3.0</strong>, tahapan dan berkas yang wajib dipenuhi adalah:<br>1) Ajukan formulir digital menggunakan <strong>Templat SPPD v2.1</strong> minimal <strong>H-3 hari kerja</strong> sebelum keberangkatan <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.<br>2) Dapatkan persetujuan Atasan Langsung dan verifikasi Divisi SDM <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.<br>3) Unggah bukti transaksi / kuitansi hotel dan perjalanan secara digital melalui portal SDM maksimal <strong>H+5 hari kerja</strong> setelah perjalanan selesai <button class="cite" data-action="open-doc" data-version="3.0">[1]</button> <button class="cite" data-action="open-doc" data-version="3.0">[2]</button>.`,
+          citations: [
+            { num: "[1]", label: "SOP Perjalanan Dinas v3.0 • Alur Pengajuan", action: "open-doc", version: "3.0" },
+            { num: "[2]", label: "Templat SPPD v2.1 (Unduh)", action: "download-template" }
+          ]
+        },
+        {
+          id: "sppd-perubahan",
+          pattern: "beda|perubahan|berubah|versi lama|v2|v1|sebelumnya|banding|lama|naik",
+          grounded: true,
+          answerHtml: `Pada pembaruan <strong>Versi 3.0 (berlaku 12 Maret 2026)</strong> dibanding Versi 2.0 (Januari 2025), terdapat 3 penyesuaian utama:<br>&bull; <strong>Plafon penginapan Gol. I–II</strong> naik dari Rp 450.000 menjadi <strong>Rp 650.000/malam</strong> <button class="cite" data-action="open-changes">[1]</button>.<br>&bull; <strong>Plafon penginapan Gol. III–IV</strong> naik dari Rp 700.000 menjadi <strong>Rp 950.000/malam</strong> <button class="cite" data-action="open-changes">[1]</button>.<br>&bull; <strong>Uang makan harian</strong> naik dari Rp 175.000 menjadi <strong>Rp 200.000/hari kerja</strong> dan kini diklaim digital tanpa perlu kuitansi cetak fisik ke SDM <button class="cite" data-action="open-doc" data-version="3.0">[2]</button>.`,
+          citations: [
+            { num: "[1]", label: "Ringkasan Perubahan SOP v3.0", action: "open-changes" },
+            { num: "[2]", label: "SOP Perjalanan Dinas v3.0 • Bagian 3", action: "open-doc", version: "3.0" }
+          ]
+        },
+        {
+          id: "sppd-makan-golongan",
+          pattern: "uang makan|harian|golongan|gol|staf|manajer|supervisor|dalam kota|jarak|60 km|ruang lingkup",
+          grounded: true,
+          answerHtml: `Berdasarkan <strong>SOP Perjalanan Dinas v3.0</strong> dan <strong>Aturan Biaya Perjalanan v1.4</strong>:<br>&bull; <strong>Ruang lingkup:</strong> berlaku untuk perjalanan dinas luar kota dan dalam kota dengan jarak <strong>&gt; 60 km</strong> berdasarkan surat tugas resmi <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.<br>&bull; <strong>Gol. I–II (Staf/Operasional):</strong> penginapan maksimal Rp 650.000/malam; <strong>Gol. III–IV (Supervisor/Manajer):</strong> maksimal Rp 950.000/malam <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.<br>&bull; <strong>Uang makan harian:</strong> Rp 200.000 per hari kerja melalui klaim digital di portal SDM <button class="cite" data-action="open-doc" data-version="3.0">[2]</button>.`,
+          citations: [
+            { num: "[1]", label: "SOP Perjalanan Dinas v3.0 • Ruang Lingkup & Biaya", action: "open-doc", version: "3.0" },
+            { num: "[2]", label: "Aturan Biaya Perjalanan v1.4 • Pasal 5", action: "open-doc", version: "3.0" }
+          ]
+        },
+        {
+          id: "sppd-ringkas",
+          pattern: "ringkas|rangkum|checklist|poin|singkat|intinya",
+          grounded: true,
+          answerHtml: `Berikut ringkasan cepat SPPD berdasarkan dokumen aktif:<br>&bull; <strong>Penginapan:</strong> maks. Rp 650.000/malam (Gol. I–II) atau Rp 950.000/malam (Gol. III–IV) <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.<br>&bull; <strong>Uang makan:</strong> Rp 200.000/hari kerja (klaim digital portal SDM) <button class="cite" data-action="open-doc" data-version="3.0">[2]</button>.<br>&bull; <strong>Tenggat:</strong> ajukan Templat SPPD v2.1 minimal H-3 kerja dan unggah bukti transaksi maksimal H+5 kerja <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.`,
+          citations: [
+            { num: "[1]", label: "SOP Perjalanan Dinas v3.0", action: "open-doc", version: "3.0" },
+            { num: "[2]", label: "Aturan Biaya Perjalanan v1.4", action: "open-doc", version: "3.0" }
+          ]
+        },
+        {
+          id: "sppd-melebihi",
+          pattern: "lebih|melebihi|di atas|over|pengecualian|dispensasi|selisih|kurang",
+          grounded: false,
+          answerHtml: `<strong>SOP Perjalanan Dinas v3.0</strong> menetapkan batas maksimal Rp 650.000/malam (Gol. I–II) dan Rp 950.000/malam (Gol. III–IV) <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>, namun <strong>tidak mengatur mekanisme dispensasi jika tarif hotel melebihi plafon</strong>. KAWAN tidak menjawab tanpa dasar dokumen resmi; silakan konfirmasi langsung ke PIC SDM untuk persetujuan pengecualian.`,
+          citations: [
+            { num: "[1]", label: "SOP Perjalanan Dinas v3.0 • Bagian 3", action: "open-doc", version: "3.0" }
+          ]
+        }
       ]
     },
     cuti: {
+      topicLabel: "Aturan Cuti Pegawai (v2.0)",
       question: "Apa syarat pengajuan cuti menikah bagi pegawai?",
       answerHtml: `Pegawai tetap yang melangsungkan pernikahan pertama berhak atas <strong>cuti menikah selama 3 hari kerja</strong> di luar jatah cuti tahunan <button class="cite" data-action="open-catalog-sppd">[1]</button>. Pengajuan dilakukan melalui portal SDM minimal <strong>H-7 hari kerja</strong> dengan melampirkan surat undangan atau keterangan resmi <button class="cite" data-action="open-catalog-sppd">[1]</button>. Persetujuan diberikan langsung oleh atasan terkait dan tercatat otomatis oleh Divisi SDM <button class="cite" data-action="open-changes">[2]</button>.`,
       sources: [
@@ -1494,6 +1805,41 @@ window.KMData = {
       related: [
         { label: "Katalog Cuti dan Izin", action: "open-catalog" },
         { label: "Apa yang Berubah (Cuti)", action: "open-changes" }
+      ],
+      followUpSuggestions: [
+        "Dokumen apa yang wajib dilampirkan saat mengajukan cuti menikah?",
+        "Apakah cuti menikah memotong jatah cuti tahunan?",
+        "Apa perubahan di Aturan Cuti v2.0 dibanding versi lama?"
+      ],
+      followUps: [
+        {
+          id: "cuti-lampiran",
+          pattern: "dokumen|lampir|berkas|syarat|undangan|cara|ajukan|portal|h-7|kapan",
+          grounded: true,
+          answerHtml: `Untuk mengajukan cuti menikah sesuai <strong>Aturan Cuti Pegawai v2.0 (Bagian 3.1)</strong>, pegawai perlu mengajukan permohonan melalui <strong>portal SDM minimal H-7 hari kerja</strong> dengan melampirkan <strong>surat undangan atau surat keterangan resmi</strong> <button class="cite" data-action="open-catalog">[1]</button>. Persetujuan cukup diberikan oleh atasan terkait dan langsung tercatat oleh Divisi SDM <button class="cite" data-action="open-changes">[2]</button>.`,
+          citations: [
+            { num: "[1]", label: "Aturan Cuti Pegawai v2.0 • Bagian 3.1", action: "open-catalog" },
+            { num: "[2]", label: "Ringkasan Perubahan Cuti v2.0", action: "open-changes" }
+          ]
+        },
+        {
+          id: "cuti-potong",
+          pattern: "potong|tahunan|jatah|berapa hari|durasi|lama|hak",
+          grounded: true,
+          answerHtml: `<strong>Tidak memotong cuti tahunan.</strong> Sesuai <strong>Aturan Cuti Pegawai v2.0</strong>, pegawai tetap yang melangsungkan pernikahan pertama berhak atas <strong>3 hari kerja cuti menikah di luar jatah cuti tahunan</strong> <button class="cite" data-action="open-catalog">[1]</button>.`,
+          citations: [
+            { num: "[1]", label: "Aturan Cuti Pegawai v2.0 • Bagian 3.1", action: "open-catalog" }
+          ]
+        },
+        {
+          id: "cuti-perubahan",
+          pattern: "ubah|beda|versi|v1|v2|lama|sebelumnya|persetujuan|approval",
+          grounded: true,
+          answerHtml: `Sejak <strong>20 Januari 2026</strong>, Aturan Cuti Khusus Versi 1.0 resmi dicabut dan digantikan oleh <strong>Aturan Cuti Pegawai Versi 2.0</strong> <button class="cite" data-action="open-changes">[1]</button>. Perubahan utamanya adalah penyederhanaan alur menjadi <strong>persetujuan satu tingkat</strong> oleh atasan terkait yang tercatat otomatis di Divisi SDM <button class="cite" data-action="open-changes">[1]</button>.`,
+          citations: [
+            { num: "[1]", label: "Ringkasan Perubahan Cuti v2.0", action: "open-changes" }
+          ]
+        }
       ]
     }
   }
@@ -1814,6 +2160,115 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
 
   const yaBtnClass = feedback === "Ya" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
   const tidakBtnClass = feedback === "Tidak" ? "btn btn-warning btn-sm" : "btn btn-secondary btn-sm";
+  const thread = Array.isArray(assistant.thread) ? assistant.thread : [];
+  const isThinking = Boolean(assistant.thinking);
+  const topicLabel = knowledge.topicLabel || "Dokumen Resmi Aktif";
+
+  const askedSet = {};
+  thread.forEach(function (msg) {
+    if (msg.role === "user" && msg.text) {
+      askedSet[msg.text.trim().toLowerCase()] = true;
+    }
+  });
+
+  const remainingSuggestions = (knowledge.followUpSuggestions || []).filter(function (s) {
+    return !askedSet[s.trim().toLowerCase()];
+  });
+
+  const threadMessagesHtml = thread.map(function (msg) {
+    if (msg.role === "user") {
+      return `
+        <div class="chat-msg chat-msg-user">
+          <div class="chat-bubble chat-bubble-user">
+            <div class="chat-meta-row">
+              <span class="chat-sender">Anda</span>
+              <span class="chat-time">${escapeHtml(msg.time || "")}</span>
+            </div>
+            <div class="chat-body">${escapeHtml(msg.text)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const isGrounded = msg.grounded !== false;
+    const statusBadge = isGrounded
+      ? `<span class="badge badge-green"><span class="b-dot"></span>Merujuk dokumen resmi</span>`
+      : `<span class="badge badge-amber"><span class="b-dot"></span>Perlu konfirmasi PIC</span>`;
+
+    const citesHtml = (msg.citations && msg.citations.length)
+      ? `
+        <div class="chat-sources-row">
+          ${msg.citations.map(function (c) {
+            const verAttr = c.version ? ` data-version="${escapeHtml(c.version)}"` : "";
+            return `
+              <button type="button" class="chat-source-chip" data-action="${escapeHtml(c.action || "open-doc")}"${verAttr}>
+                <strong>${escapeHtml(c.num || "[1]")}</strong>
+                <span>${escapeHtml(c.label)}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `
+      : "";
+
+    const escalationHtml = !isGrounded
+      ? `
+        <div class="chat-escalation-row">
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-pic" data-context="${escapeHtml(msg.contextQuery || shownQuery)}">
+            Hubungi PIC (Divisi SDM)
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" data-action="open-catalog">
+            Buka Katalog Rujukan
+          </button>
+        </div>
+      `
+      : "";
+
+    return `
+      <div class="chat-msg chat-msg-ai">
+        <div class="chat-avatar" aria-hidden="true">K</div>
+        <div class="chat-bubble chat-bubble-ai ${isGrounded ? "" : "chat-bubble-warn"}">
+          <div class="chat-meta-row">
+            <span class="chat-sender">KAWAN</span>
+            ${statusBadge}
+          </div>
+          <div class="chat-body">${msg.html}</div>
+          ${citesHtml}
+          ${escalationHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const thinkingHtml = isThinking
+    ? `
+      <div class="chat-msg chat-msg-ai">
+        <div class="chat-avatar" aria-hidden="true">K</div>
+        <div class="chat-bubble chat-bubble-ai chat-thinking">
+          <span class="chat-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="text-xs muted">KAWAN menelusuri dokumen resmi...</span>
+        </div>
+      </div>
+    `
+    : "";
+
+  const followUpSuggestionsHtml = remainingSuggestions.length
+    ? `
+      <div class="followup-suggestions">
+        <div class="text-xs muted" style="font-weight:600;">Saran pertanyaan lanjutan:</div>
+        <div class="followup-chips">
+          ${remainingSuggestions.map(function (qText) {
+            return `
+              <button type="button" class="chip followup-chip" data-action="ask-followup" data-question="${escapeHtml(qText)}">
+                ${escapeHtml(qText)}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `
+    : "";
 
   return `
     ${renderQuestionBar(shownQuery, true)}
@@ -1860,6 +2315,54 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
 
           <div class="text-xs muted">Periksa dokumen sumber sebelum bertindak.</div>
         </div>
+
+        <section class="card chat-followup-card" aria-label="Chat Lanjutan dengan KAWAN">
+          <div class="chat-card-head">
+            <div class="chat-card-title-wrap">
+              <div class="chat-head-icon" aria-hidden="true">K</div>
+              <div>
+                <h3 style="font-size:15px;">Lanjutkan percakapan dengan KAWAN</h3>
+                <div class="text-xs muted">Konteks aktif: <strong>${escapeHtml(topicLabel)}</strong></div>
+              </div>
+            </div>
+            ${thread.length ? `
+              <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.clearFollowUpThread()">
+                Bersihkan chat
+              </button>
+            ` : ""}
+          </div>
+
+          ${(thread.length || isThinking) ? `
+            <div class="chat-thread" id="kawan-chat-thread">
+              ${threadMessagesHtml}
+              ${thinkingHtml}
+            </div>
+          ` : `
+            <div class="chat-empty-hint text-xs muted">
+              Tanyakan detail lanjutan, syarat berkas, perbandingan versi, atau pengecualian kasus. Setiap jawaban tetap menyertakan sitasi ke dokumen asli.
+            </div>
+          `}
+
+          ${followUpSuggestionsHtml}
+
+          <form class="chat-composer" onsubmit="KMApp.handleFollowUpSubmit(event)">
+            <input
+              id="assistant-followup-input"
+              type="text"
+              placeholder="Tanyakan lanjutan tentang topik ini..."
+              autocomplete="off"
+              ${isThinking ? "disabled" : ""}
+            />
+            <button type="submit" class="btn btn-primary btn-sm" ${isThinking ? "disabled" : ""}>
+              Kirim
+            </button>
+          </form>
+
+          <div class="text-xs muted" style="display:flex; align-items:center; gap:6px;">
+            <span>&#128274;</span>
+            <span>Mode RAG terjaga: KAWAN hanya menjawab dari dokumen berstatus Berlaku dan mengarahkan ke PIC jika tidak ditemukan.</span>
+          </div>
+        </section>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:14px;">
@@ -2912,7 +3415,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       topic: "sppd",
       protection: false,
       feedback: null,
-      searching: false
+      searching: false,
+      thread: [],
+      thinking: false
     },
     catalog: {
       sub: "home",
@@ -2935,6 +3440,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
   let timerInterval = null;
   let toastTimeout = null;
+  let followUpTimeout = null;
 
   function escapeHtml(str) {
     return String(str || "")
@@ -3130,6 +3636,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     state.auth.error = "";
     state.auth.showPassword = false;
     state.testerHidden = true;
+    state.assistant.thread = [];
+    state.assistant.thinking = false;
     state.modal.open = false;
     persistSession();
     render();
@@ -3199,6 +3707,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     state.modal = { open: false, name: null, payload: {} };
     state.assistant.feedback = null;
     state.assistant.searching = false;
+    state.assistant.thread = [];
+    state.assistant.thinking = false;
 
     // Position starting screen cleanly per scenario
     if (state.activeScenarioId === "sc2") {
@@ -3272,9 +3782,15 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       showToast("Ketik pertanyaan terlebih dahulu atau pilih contoh pertanyaan.");
       return;
     }
+    if (followUpTimeout) {
+      clearTimeout(followUpTimeout);
+      followUpTimeout = null;
+    }
     state.route = "assistant";
     state.assistant.query = q;
     state.assistant.feedback = null;
+    state.assistant.thread = [];
+    state.assistant.thinking = false;
     recordStep("H4->S1");
 
     const low = q.toLowerCase();
@@ -3291,6 +3807,141 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       pushTrail("D1(Tidak)->N");
     }
     render();
+  }
+
+  function resolveFollowUpReply(activeTopic, question) {
+    const q = (question || "").trim();
+    const low = q.toLowerCase();
+    const knowledgeMap = (window.KMData && window.KMData.assistantKnowledge) || {};
+    const isExplicitOutOfScope = /penarikan online|laundry|parkir|bonus|lembur|gaji|pajak|saham|cuti hamil|resign/.test(low);
+
+    if (!isExplicitOutOfScope) {
+      // 1. Check active topic follow-up intents first (contextual sticky RAG)
+      const current = knowledgeMap[activeTopic];
+      if (current && Array.isArray(current.followUps)) {
+        for (let i = 0; i < current.followUps.length; i++) {
+          const item = current.followUps[i];
+          if (new RegExp(item.pattern, "i").test(low)) {
+            return {
+              grounded: item.grounded !== false,
+              html: item.answerHtml,
+              citations: item.citations || [],
+              contextQuery: q
+            };
+          }
+        }
+      }
+
+      // 2. Check cross-topic match if user pivoted mid-chat (e.g. from SPPD to Cuti)
+      const otherKeys = Object.keys(knowledgeMap).filter(k => k !== activeTopic);
+      for (let k = 0; k < otherKeys.length; k++) {
+        const key = otherKeys[k];
+        const other = knowledgeMap[key];
+        const hitsTopic = key === "cuti"
+          ? /cuti|menikah|nikah|izin/.test(low)
+          : /sppd|penginapan|hotel|dinas|biaya|perjalanan|uang makan|kuitansi/.test(low);
+        if (hitsTopic && other) {
+          if (Array.isArray(other.followUps)) {
+            for (let j = 0; j < other.followUps.length; j++) {
+              const it = other.followUps[j];
+              if (new RegExp(it.pattern, "i").test(low)) {
+                return {
+                  grounded: it.grounded !== false,
+                  html: it.answerHtml,
+                  citations: it.citations || [],
+                  contextQuery: q
+                };
+              }
+            }
+          }
+          return {
+            grounded: true,
+            html: other.answerHtml,
+            citations: (other.sources || []).map(s => ({
+              num: s.num,
+              label: `${s.title} • ${s.meta.split("•")[0].trim()}`,
+              action: "open-doc",
+              version: s.version || "3.0"
+            })),
+            contextQuery: q
+          };
+        }
+      }
+    }
+
+    // 3. Honest RAG Guardrail: not covered in official active documents
+    const topicName = (knowledgeMap[activeTopic] && knowledgeMap[activeTopic].topicLabel) || "dokumen resmi yang berlaku";
+    return {
+      grounded: false,
+      html: `Saya tidak menemukan ketentuan yang menjawab <em>"${escapeHtml(q)}"</em> pada <strong>${escapeHtml(topicName)}</strong> maupun dokumen resmi aktif lainnya. <strong>KAWAN tidak menjawab tanpa sumber resmi</strong>; Anda dapat langsung mengonfirmasi hal ini ke PIC SDM agar tidak salah prosedur.`,
+      citations: [],
+      contextQuery: q
+    };
+  }
+
+  function askFollowUp(questionStr) {
+    const q = (questionStr || "").trim();
+    if (!q) {
+      showToast("Ketik pertanyaan lanjutan terlebih dahulu.");
+      return;
+    }
+    if (state.assistant.thinking) return;
+
+    if (followUpTimeout) {
+      clearTimeout(followUpTimeout);
+      followUpTimeout = null;
+    }
+
+    const timeNow = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    state.assistant.thread.push({
+      id: "u-" + Date.now(),
+      role: "user",
+      text: q,
+      time: timeNow
+    });
+    state.assistant.thinking = true;
+    recordStep("J->Chat");
+    render();
+
+    const chatEl = document.getElementById("kawan-chat-thread");
+    if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
+
+    followUpTimeout = setTimeout(function () {
+      const reply = resolveFollowUpReply(state.assistant.topic, q);
+      state.assistant.thinking = false;
+      state.assistant.thread.push({
+        id: "a-" + Date.now(),
+        role: "assistant",
+        grounded: reply.grounded,
+        html: reply.html,
+        citations: reply.citations,
+        contextQuery: reply.contextQuery,
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      followUpTimeout = null;
+      render();
+      const updatedChat = document.getElementById("kawan-chat-thread");
+      if (updatedChat) updatedChat.scrollTop = updatedChat.scrollHeight;
+    }, 360);
+  }
+
+  function handleFollowUpSubmit(event) {
+    if (event) event.preventDefault();
+    const inp = document.getElementById("assistant-followup-input");
+    const val = inp ? inp.value : "";
+    if (inp) inp.value = "";
+    askFollowUp(val);
+  }
+
+  function clearFollowUpThread() {
+    if (followUpTimeout) {
+      clearTimeout(followUpTimeout);
+      followUpTimeout = null;
+    }
+    state.assistant.thread = [];
+    state.assistant.thinking = false;
+    render();
+    showToast("Percakapan lanjutan dibersihkan.");
   }
 
   function handleAssistantSubmit(event) {
@@ -3563,6 +4214,10 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       openModal("download", { title: "Templat SPPD (Versi 2.1)" });
     } else if (act === "open-example") {
       openModal("example");
+    } else if (act === "open-pic") {
+      openModal("pic", { context: target.getAttribute("data-context") || state.assistant.query || "Pertanyaan Lanjutan KAWAN" });
+    } else if (act === "ask-followup") {
+      askFollowUp(target.getAttribute("data-question") || "");
     }
   });
 
@@ -3574,6 +4229,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     logout,
     navigate,
     askAssistant,
+    askFollowUp,
+    handleFollowUpSubmit,
+    clearFollowUpThread,
     handleAssistantSubmit,
     handleHeaderSearch,
     toggleProtection,
