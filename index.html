@@ -1166,6 +1166,115 @@ h1, h2, h3 { overflow-wrap: break-word; }
   flex-shrink: 0;
 }
 
+/* ===== KURATOR DOKUMEN & MINI-RAG UPLOAD ===== */
+.rag-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rag-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  min-width: 0;
+}
+.rag-step.active {
+  border-color: var(--primary);
+  background: var(--sage-surface);
+  color: var(--primary);
+}
+.rag-step.done {
+  border-color: var(--sage-border);
+  background: var(--green-bg);
+  color: var(--green);
+}
+.rag-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sage-bg);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.rag-step.active .rag-step-num {
+  background: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+.rag-step.done .rag-step-num {
+  background: var(--green);
+  color: var(--white);
+  border-color: var(--green);
+}
+.rag-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 2px dashed var(--sage-border);
+  border-radius: 12px;
+  background: var(--sage-bg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.rag-dropzone:hover {
+  border-color: var(--primary);
+  background: var(--sage-surface);
+}
+.rag-drop-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+.rag-loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 26px 16px;
+  background: var(--sage-bg);
+  border-radius: 10px;
+  border: 1px solid var(--sage-border);
+}
+.rag-chunk-card {
+  background: var(--sage-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rag-pub-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.rag-pub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 /* ===== MOBILE (iPhone / native phones) =====
    Rules sit in @media (max-width: 768px) / (max-width: 480px) for real phones and are mirrored with the
    .app-frame.mobile prefix so the desktop "Smartphone 390px" preview renders identically. */
@@ -1251,6 +1360,12 @@ h1, h2, h3 { overflow-wrap: break-word; }
   .chat-composer { flex-direction:column; align-items:stretch; padding:8px; gap:8px; }
   .chat-composer input { width:100%; min-height:42px; padding:0 4px; font-size:16px; }
   .chat-composer .btn { width:100%; }
+  .rag-stepper { grid-template-columns:minmax(0,1fr); gap:6px; }
+  .rag-step { padding:8px 10px; font-size:12px; }
+  .rag-dropzone { padding:18px 12px; }
+  .rag-chunk-card { padding:12px; }
+  .rag-pub-actions { width:100%; }
+  .rag-pub-actions .btn { flex:1 1 auto; }
 }
 @media (max-width: 480px) {
   .header { padding:10px; gap:8px; }
@@ -1336,6 +1451,12 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .app-frame.mobile .chat-composer { flex-direction:column; align-items:stretch; padding:8px; gap:8px; }
 .app-frame.mobile .chat-composer input { width:100%; min-height:42px; padding:0 4px; font-size:16px; }
 .app-frame.mobile .chat-composer .btn { width:100%; }
+.app-frame.mobile .rag-stepper { grid-template-columns:minmax(0,1fr); gap:6px; }
+.app-frame.mobile .rag-step { padding:8px 10px; font-size:12px; }
+.app-frame.mobile .rag-dropzone { padding:18px 12px; }
+.app-frame.mobile .rag-chunk-card { padding:12px; }
+.app-frame.mobile .rag-pub-actions { width:100%; }
+.app-frame.mobile .rag-pub-actions .btn { flex:1 1 auto; }
 
   </style>
 </head>
@@ -1846,6 +1967,533 @@ window.KMData = {
 };
 
 
+// ===== rag.js =====
+// Client-Side Lazy-Load Document Extractor (PDF/DOCX/TXT/MD) + Mini-RAG Engine
+// Namespace: window.KMRag
+(function () {
+  const STORAGE_DOCS_KEY = "kawan_published_docs_v1";
+
+  const MAMMOTH_CDN = "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js";
+  const PDFJS_CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+  const PDFJS_WORKER_CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+  const scriptCache = {};
+
+  const STOPWORDS = new Set([
+    "yang", "dan", "di", "ke", "dari", "untuk", "pada", "dengan", "adalah", "atau",
+    "ini", "itu", "apa", "siapa", "kapan", "dimana", "mengapa", "bagaimana", "berapa",
+    "apakah", "bisa", "dapat", "harus", "wajib", "akan", "telah", "sudah", "belum",
+    "tidak", "bukan", "oleh", "sebagai", "jika", "bila", "kalau", "saat", "ketika",
+    "dalam", "bagi", "tentang", "terkait", "sesuai", "secara", "para", "semua", "setiap",
+    "lebih", "kurang", "saya", "kami", "kita", "anda", "mereka", "nya", "pun", "juga",
+    "hanya", "masih", "agar", "supaya", "karena", "sebab", "maka", "lalu", "serta",
+    "aturan", "prosedur", "dokumen", "sop", "kebijakan", "ketentuan", "mohon", "tolong",
+    "jelaskan", "info", "informasi", "tanya", "kawan"
+  ]);
+
+  const SAMPLE_DOCS = {
+    hybrid: {
+      fileName: "SOP_Kerja_Hybrid_dan_WFH_v2.0.txt",
+      rawText: [
+        "SOP Kerja Hybrid dan Work From Home (WFH)",
+        "Nomor Dokumen: SOP/HRD/027 | Versi 2.0 | Pemilik: Divisi SDM",
+        "",
+        "1. Tujuan dan Ruang Lingkup",
+        "Prosedur ini mengatur ketentuan kerja hybrid dan Work From Home (WFH) bagi pegawai tetap di seluruh unit operasional dan kantor pusat. Pegawai dalam masa percobaan (probation 3 bulan pertama) wajib bekerja penuh dari kantor (WFO) kecuali atas izin tertulis Kepala Divisi.",
+        "",
+        "2. Kuota WFH dan Jam Kerja Inti",
+        "Setiap pegawai tetap berhak mengajukan WFH maksimal 2 hari kerja per minggu dengan persetujuan atasan langsung. Jam kerja inti (core hours) saat WFH adalah pukul 09.00 hingga 16.00 WIB, di mana pegawai wajib aktif di kanal komunikasi internal dan dapat dihubungi untuk rapat daring.",
+        "",
+        "3. Tunjangan Internet dan Perangkat Kerja",
+        "Pegawai yang menjalankan skema kerja hybrid berhak atas tunjangan paket data internet sebesar Rp 350.000 per bulan yang dibayarkan bersamaan dengan payroll bulanan. Perusahaan menyediakan laptop kerja resmi, dan pegawai dilarang menyimpan dokumen rahasia perusahaan pada perangkat pribadi.",
+        "",
+        "4. Alur Pengajuan dan Pencatatan Kehadiran",
+        "Pengajuan jadwal WFH dilakukan melalui Portal SDM minimal H-1 kerja sebelum pukul 17.00 WIB. Saat hari pelaksanaan WFH, pegawai wajib melakukan check-in kehadiran daring paling lambat pukul 09.00 WIB dan mengisi ringkasan progres harian sebelum pukul 18.00 WIB."
+      ].join("\n")
+    },
+    lembur: {
+      fileName: "SOP_Lembur_dan_Tunjangan_Akhir_Pekan_v1.5.txt",
+      rawText: [
+        "SOP Lembur dan Tunjangan Akhir Pekan",
+        "Nomor Dokumen: SOP/FIN/019 | Versi 1.5 | Pemilik: Divisi Keuangan & SDM",
+        "",
+        "1. Ketentuan Umum dan Persetujuan Lembur",
+        "Kerja lembur hanya diakui apabila dilaksanakan berdasarkan Surat Perintah Lembur (SPL) digital yang disetujui atasan langsung sebelum pekerjaan dimulai. Batas maksimal lembur adalah 4 jam per hari kerja dan 8 jam per hari pada akhir pekan atau hari libur nasional.",
+        "",
+        "2. Tarif Upah Lembur dan Tunjangan Makan",
+        "Upah lembur hari kerja dihitung 1,5 kali upah per jam untuk jam pertama dan 2 kali upah per jam untuk jam berikutnya. Untuk lembur akhir pekan atau hari libur nasional, tarif berlaku 2 kali upah per jam. Pegawai yang lembur minimal 3 jam berturut-turut berhak atas uang makan lembur sebesar Rp 75.000 per hari.",
+        "",
+        "3. Transportasi Pulang Lembur",
+        "Apabila lembur selesai melewati pukul 21.00 WIB pada hari kerja, pegawai berhak atas penggantian biaya transportasi pulang maksimal Rp 100.000 per perjalanan dengan melampirkan bukti struk digital transportasi daring.",
+        "",
+        "4. Batas Waktu Klaim dan Pembayaran",
+        "Klaim lembur beserta bukti kehadiran dan struk transportasi wajib diunggah melalui Portal SDM maksimal H+3 hari kerja setelah pelaksanaan lembur. Pembayaran klaim yang terverifikasi akan digabungkan pada siklus penggajian bulan berjalan."
+      ].join("\n")
+    }
+  };
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function loadScriptOnce(url) {
+    if (scriptCache[url]) return scriptCache[url];
+    scriptCache[url] = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = url;
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () {
+        delete scriptCache[url];
+        reject(new Error("Gagal memuat library parser dari CDN (" + url + "). Periksa koneksi internet Anda."));
+      };
+      document.head.appendChild(s);
+    });
+    return scriptCache[url];
+  }
+
+  async function extractFile(file, onProgress) {
+    if (!file) throw new Error("Tidak ada file yang dipilih.");
+    var name = file.name || "dokumen.txt";
+    var ext = name.split(".").pop().toLowerCase();
+
+    if (ext === "txt" || ext === "md" || ext === "csv" || ext === "json") {
+      if (onProgress) onProgress("Membaca teks dari file " + name + "...");
+      var text = await file.text();
+      return { text: text, fileName: name, parser: "native-" + ext };
+    }
+
+    if (ext === "docx") {
+      if (onProgress) onProgress("Memuat parser DOCX (mammoth.js)...");
+      await loadScriptOnce(MAMMOTH_CDN);
+      if (!window.mammoth) throw new Error("Parser DOCX tidak tersedia.");
+      if (onProgress) onProgress("Mengekstrak teks dari dokumen Word...");
+      var buf = await file.arrayBuffer();
+      var res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+      var out = (res && res.value ? res.value : "").trim();
+      if (out.length < 20) {
+        throw new Error("Teks pada file DOCX terlalu pendek atau kosong.");
+      }
+      return { text: out, fileName: name, parser: "mammoth-docx" };
+    }
+
+    if (ext === "pdf") {
+      if (onProgress) onProgress("Memuat parser PDF (pdf.js)...");
+      await loadScriptOnce(PDFJS_CDN);
+      if (!window.pdfjsLib) throw new Error("Parser PDF tidak tersedia.");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+      if (onProgress) onProgress("Membaca halaman PDF...");
+      var arrBuf = await file.arrayBuffer();
+      var pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(arrBuf) }).promise;
+      var pages = [];
+      var maxPages = Math.min(pdf.numPages, 30);
+      for (var p = 1; p <= maxPages; p++) {
+        if (onProgress) onProgress("Mengekstrak teks PDF halaman " + p + " dari " + maxPages + "...");
+        var page = await pdf.getPage(p);
+        var content = await page.getTextContent();
+        var lineText = content.items.map(function (it) { return it.str || ""; }).join(" ");
+        pages.push(lineText.replace(/\s+/g, " ").trim());
+      }
+      var joined = pages.filter(Boolean).join("\n\n").trim();
+      if (joined.length < 30) {
+        throw new Error("PDF terdeteksi sebagai hasil scan gambar (tanpa layer teks). Silakan tempel teks dokumen secara manual di kolom paste.");
+      }
+      return { text: joined, fileName: name, parser: "pdfjs (" + maxPages + " hal)" };
+    }
+
+    throw new Error("Format ." + ext + " belum didukung. Gunakan .pdf, .docx, .txt, atau .md.");
+  }
+
+  function tokenize(str) {
+    var clean = String(str || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s\-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!clean) return [];
+    var raw = clean.split(" ");
+    var tokens = [];
+    for (var i = 0; i < raw.length; i++) {
+      var w = raw[i];
+      if (!w || w.length < 2) continue;
+      if (STOPWORDS.has(w)) continue;
+      tokens.push(w);
+    }
+    return tokens;
+  }
+
+  function lightStem(word) {
+    var w = word;
+    if (w.length > 6) {
+      w = w.replace(/^(meng|meny|mem|men|peng|peny|pem|pen|ber|ter|per)/, "");
+      w = w.replace(/(kan|nya|lah|kah|an)$/, "");
+    }
+    return w.length >= 3 ? w : word;
+  }
+
+  function extractTopKeywords(text, limit) {
+    var freq = {};
+    var toks = tokenize(text);
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      freq[t] = (freq[t] || 0) + 1;
+    }
+    return Object.keys(freq)
+      .sort(function (a, b) { return freq[b] - freq[a]; })
+      .slice(0, limit || 6);
+  }
+
+  function detectCategory(title, body) {
+    var lowTitle = String(title || "").toLowerCase();
+    var lowAll = (lowTitle + " " + String(body || "")).toLowerCase();
+    function matchTarget(str) {
+      if (/sppd|perjalanan dinas|penginapan|hotel/.test(str)) return "sppd";
+      if (/wfh|hybrid|lembur|payroll|probation|kepegawaian/.test(str)) return "kepegawaian";
+      if (/\bcuti\b|menikah|izin sakit/.test(str)) return "cuti";
+      if (/nasabah|pelanggan|komplain|keluhan/.test(str)) return "nasabah";
+      if (/kontrak|hukum|\bnda\b|vendor|legal|perjanjian/.test(str)) return "hukum";
+      return "";
+    }
+    return matchTarget(lowTitle) || matchTarget(lowAll) || "kepegawaian";
+  }
+
+  function formatTodayId() {
+    var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    var d = new Date();
+    return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function splitIntoChunks(rawText) {
+    var normalized = String(rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!normalized) return [];
+
+    var lines = normalized.split("\n");
+    var chunks = [];
+    var currentHeading = "Ringkasan & Ketentuan Umum";
+    var buffer = [];
+
+    function flush() {
+      var body = buffer.join(" ").replace(/\s+/g, " ").trim();
+      if (body.length >= 25) {
+        chunks.push({
+          id: "ch-" + (chunks.length + 1),
+          heading: currentHeading,
+          text: body,
+          keywords: extractTopKeywords(currentHeading + " " + body, 5)
+        });
+      }
+      buffer = [];
+    }
+
+    var headingRe = /^(#{1,3}\s+|(\d+\.|[A-Z]\.)\s+|(Pasal|Bagian|Bab)\s+\d+)/i;
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) {
+        if (buffer.join(" ").length > 260) flush();
+        continue;
+      }
+      if (i === 0 && line.length <= 90 && !headingRe.test(line)) {
+        // Title line, skip putting alone into first chunk unless no other content
+        continue;
+      }
+      if (/^Nomor Dokumen:/i.test(line)) {
+        continue;
+      }
+      if (headingRe.test(line) && line.length <= 100) {
+        flush();
+        currentHeading = line.replace(/^#{1,3}\s+/, "").trim();
+      } else {
+        buffer.push(line);
+        if (buffer.join(" ").length > 520) flush();
+      }
+    }
+    flush();
+
+    if (!chunks.length) {
+      chunks.push({
+        id: "ch-1",
+        heading: "Isi Dokumen",
+        text: normalized.replace(/\s+/g, " ").slice(0, 900),
+        keywords: extractTopKeywords(normalized, 5)
+      });
+    }
+
+    return chunks;
+  }
+
+  function parseRawToDraft(rawText, fileName) {
+    var normalized = String(rawText || "").replace(/\r\n/g, "\n").trim();
+    var firstLine = (normalized.split("\n").map(function (l) { return l.trim(); }).find(Boolean) || "");
+    var cleanFileTitle = String(fileName || "")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[_-]+/g, " ")
+      .trim();
+
+    var title = (firstLine.length >= 5 && firstLine.length <= 90)
+      ? firstLine.replace(/^#{1,3}\s+/, "")
+      : (cleanFileTitle || "Dokumen Prosedur Internal Baru");
+
+    var docNumMatch = normalized.match(/\b((?:SOP|SK|KBJ|IK)\/[A-Z]{2,6}\/\d{2,4})\b/i);
+    var verMatch = normalized.match(/(?:versi|v)\s*(\d+\.\d+)/i);
+    var ownerMatch = normalized.match(/Pemilik\s*:\s*([^\n|]+)/i);
+
+    var chunks = splitIntoChunks(normalized);
+    var firstChunkText = chunks[0] ? chunks[0].text : normalized;
+    var summary = firstChunkText.split(/(?<=[.!?])\s+/)[0] || firstChunkText.slice(0, 140);
+    if (summary.length > 155) summary = summary.slice(0, 152) + "...";
+
+    var lowTitle = title.toLowerCase();
+    var jenis = /templat|formulir/.test(lowTitle)
+      ? "Templat"
+      : /aturan|kebijakan|peraturan/.test(lowTitle)
+        ? "Peraturan"
+        : /contoh/.test(lowTitle)
+          ? "Contoh kasus"
+          : "Prosedur";
+
+    return {
+      sourceFile: fileName || "Input Teks Manual",
+      title: title,
+      docNumber: docNumMatch ? docNumMatch[1].toUpperCase() : "SOP/INT/" + String(Math.floor(100 + Math.random() * 899)),
+      version: verMatch ? verMatch[1] : "1.0",
+      categoryId: detectCategory(title, normalized),
+      jenis: jenis,
+      owner: ownerMatch ? ownerMatch[1].trim() : "Divisi SDM",
+      effectiveDate: formatTodayId(),
+      summary: summary,
+      chunks: chunks
+    };
+  }
+
+  function getPublishedDocs() {
+    try {
+      var raw = localStorage.getItem(STORAGE_DOCS_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function savePublishedDocs(docs) {
+    try {
+      localStorage.setItem(STORAGE_DOCS_KEY, JSON.stringify(docs || []));
+    } catch (_) {}
+  }
+
+  function getPublishedDocById(docId) {
+    if (!docId) return null;
+    var docs = getPublishedDocs();
+    for (var i = 0; i < docs.length; i++) {
+      if (docs[i].id === docId) return docs[i];
+    }
+    return null;
+  }
+
+  function buildSuggestedQuestions(doc) {
+    var qs = [];
+    var chunks = doc.chunks || [];
+    for (var i = 0; i < Math.min(chunks.length, 3); i++) {
+      var h = (chunks[i].heading || "").replace(/^\d+\.\s*/, "").trim();
+      if (h && h.toLowerCase() !== "isi dokumen") {
+        qs.push("Bagaimana ketentuan " + h.toLowerCase() + " pada " + doc.title + "?");
+      }
+    }
+    if (!qs.length) {
+      qs.push("Apa ringkasan ketentuan utama pada " + doc.title + "?");
+    }
+    return qs;
+  }
+
+  function publishDraft(draft) {
+    var docs = getPublishedDocs();
+    var validChunks = (draft.chunks || [])
+      .filter(function (c) { return String(c.text || "").trim().length > 0; })
+      .map(function (c, idx) {
+        var heading = String(c.heading || ("Bagian " + (idx + 1))).trim();
+        var text = String(c.text || "").trim();
+        return {
+          id: "ch-" + (idx + 1),
+          heading: heading,
+          text: text,
+          keywords: extractTopKeywords(heading + " " + text, 6)
+        };
+      });
+
+    var newDoc = {
+      id: "doc-" + Date.now(),
+      title: String(draft.title || "Dokumen Baru").trim(),
+      docNumber: String(draft.docNumber || "SOP/INT/001").trim(),
+      version: String(draft.version || "1.0").trim(),
+      versionLabel: "Versi " + String(draft.version || "1.0").trim(),
+      categoryId: draft.categoryId || "kepegawaian",
+      jenis: draft.jenis || "Prosedur",
+      status: "Berlaku",
+      owner: String(draft.owner || "Divisi SDM").trim(),
+      effectiveDate: String(draft.effectiveDate || formatTodayId()).trim(),
+      summary: String(draft.summary || "").trim() || (validChunks[0] ? validChunks[0].text.slice(0, 140) : ""),
+      sourceFile: draft.sourceFile || "Input Teks",
+      publishedAt: new Date().toISOString(),
+      chunks: validChunks
+    };
+    newDoc.sampleQuestions = buildSuggestedQuestions(newDoc);
+
+    docs.unshift(newDoc);
+    savePublishedDocs(docs);
+    return newDoc;
+  }
+
+  function deletePublishedDoc(docId) {
+    var docs = getPublishedDocs().filter(function (d) { return d.id !== docId; });
+    savePublishedDocs(docs);
+    return docs;
+  }
+
+  function scoreChunk(queryTokens, queryStems, doc, chunk) {
+    var hayHeading = (doc.title + " " + chunk.heading).toLowerCase();
+    var hayBody = chunk.text.toLowerCase();
+    var bodyTokens = tokenize(hayHeading + " " + hayBody);
+    var bodyStems = new Set(bodyTokens.map(lightStem));
+    var bodySet = new Set(bodyTokens);
+
+    var score = 0;
+    var hits = 0;
+
+    for (var i = 0; i < queryTokens.length; i++) {
+      var qt = queryTokens[i];
+      var qs = queryStems[i];
+      if (bodySet.has(qt)) {
+        score += 3.0;
+        hits += 1;
+        if (hayHeading.indexOf(qt) !== -1) score += 1.6;
+      } else if (qs && bodyStems.has(qs)) {
+        score += 2.0;
+        hits += 1;
+        if (hayHeading.indexOf(qs) !== -1) score += 1.0;
+      } else if (qt.length >= 4 && hayBody.indexOf(qt) !== -1) {
+        score += 1.5;
+        hits += 1;
+      }
+    }
+
+    if (!hits) return { score: 0, hits: 0 };
+
+    // Coverage bonus
+    var coverage = hits / Math.max(1, queryTokens.length);
+    score += coverage * 2.5;
+    return { score: score, hits: hits };
+  }
+
+  function highlightQuote(text, queryTokens) {
+    var safe = escapeHtml(text.length > 210 ? text.slice(0, 207) + "..." : text);
+    var used = 0;
+    for (var i = 0; i < queryTokens.length && used < 4; i++) {
+      var tk = queryTokens[i];
+      if (tk.length < 3) continue;
+      var re = new RegExp("(" + tk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+      if (re.test(safe)) {
+        safe = safe.replace(re, '<span class="hl-yellow">$1</span>');
+        used += 1;
+      }
+    }
+    return safe;
+  }
+
+  function searchPublished(query, restrictDocId) {
+    var docs = restrictDocId
+      ? [getPublishedDocById(restrictDocId)].filter(Boolean)
+      : getPublishedDocs();
+    if (!docs.length) return null;
+
+    var qTokens = tokenize(query);
+    if (!qTokens.length) return null;
+    var qStems = qTokens.map(lightStem);
+
+    var scored = [];
+    for (var d = 0; d < docs.length; d++) {
+      var doc = docs[d];
+      var chunks = doc.chunks || [];
+      for (var c = 0; c < chunks.length; c++) {
+        var ch = chunks[c];
+        var sc = scoreChunk(qTokens, qStems, doc, ch);
+        if (sc.score > 0) {
+          scored.push({ doc: doc, chunk: ch, score: sc.score, hits: sc.hits });
+        }
+      }
+    }
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+    if (!scored.length || scored[0].score < 3.2) return null;
+
+    var primaryDoc = scored[0].doc;
+    var topMatches = scored
+      .filter(function (s) { return s.doc.id === primaryDoc.id; })
+      .slice(0, 2);
+
+    var answerParts = topMatches.map(function (m, idx) {
+      var num = "[" + (idx + 1) + "]";
+      var heading = escapeHtml(m.chunk.heading);
+      var body = escapeHtml(m.chunk.text);
+      return '<strong>' + heading + ':</strong> ' + body +
+        ' <button class="cite" data-action="open-published-doc" data-doc-id="' + escapeHtml(primaryDoc.id) + '">' + num + '</button>';
+    });
+
+    var sources = topMatches.map(function (m, idx) {
+      return {
+        num: "[" + (idx + 1) + "]",
+        title: primaryDoc.title,
+        status: primaryDoc.status || "Berlaku",
+        meta: primaryDoc.versionLabel + " • " + primaryDoc.effectiveDate + " • " + m.chunk.heading,
+        quoteHtml: '"' + highlightQuote(m.chunk.text, qTokens) + '"',
+        docId: primaryDoc.id
+      };
+    });
+
+    var citations = topMatches.map(function (m, idx) {
+      return {
+        num: "[" + (idx + 1) + "]",
+        label: primaryDoc.title + " (" + primaryDoc.versionLabel + ") • " + m.chunk.heading,
+        action: "open-published-doc",
+        docId: primaryDoc.id
+      };
+    });
+
+    return {
+      score: scored[0].score,
+      docId: primaryDoc.id,
+      topicLabel: primaryDoc.title + " (" + primaryDoc.versionLabel + ")",
+      answerHtml: answerParts.join("<br><br>"),
+      sources: sources,
+      citations: citations,
+      related: [
+        { label: "Buka Dokumen Lengkap: " + primaryDoc.title, action: "open-published-doc", docId: primaryDoc.id },
+        { label: "Lihat Katalog Rujukan", action: "open-catalog" },
+        { label: "Kelola / Unggah Dokumen Lain", action: "open-upload" }
+      ],
+      followUpSuggestions: primaryDoc.sampleQuestions || buildSuggestedQuestions(primaryDoc)
+    };
+  }
+
+  window.KMRag = {
+    SAMPLE_DOCS: SAMPLE_DOCS,
+    extractFile: extractFile,
+    parseRawToDraft: parseRawToDraft,
+    getPublishedDocs: getPublishedDocs,
+    getPublishedDocById: getPublishedDocById,
+    publishDraft: publishDraft,
+    deletePublishedDoc: deletePublishedDoc,
+    searchPublished: searchPublished
+  };
+})();
+
+
 // ===== views/tanya-asisten.js =====
 // Halaman 4: Tanya KAWAN (Landing Page / Beranda + 4 Layar)
 // Namespace: window.KMViews.renderTanyaAsisten
@@ -1905,6 +2553,18 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
 
   // ===== LAYAR 1: BERANDA PENCARIAN (HOME) =====
   if (mode === "home") {
+    const publishedDocs = window.KMRag ? window.KMRag.getPublishedDocs() : [];
+    const uploadedChipsHtml = publishedDocs.slice(0, 2).map(function (doc) {
+      const qSample = (doc.sampleQuestions && doc.sampleQuestions[0])
+        ? doc.sampleQuestions[0]
+        : ("Apa ketentuan utama pada " + doc.title + "?");
+      return `
+        <button type="button" class="chip" data-action="ask-uploaded" onclick="KMApp.askAssistant(${escapeHtml(JSON.stringify(qSample))})">
+          &#10024; ${escapeHtml(doc.title)}
+        </button>
+      `;
+    }).join("");
+
     return `
       <div class="search-hero">
         <span class="badge badge-green"><span class="b-dot"></span>Tanya KAWAN</span>
@@ -1929,6 +2589,7 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
           <button type="button" class="chip" onclick="KMApp.askAssistant('Aturan terbaru penarikan online')">
             Aturan terbaru penarikan online
           </button>
+          ${uploadedChipsHtml}
         </div>
         <div class="text-xs muted" style="display:flex; align-items:center; gap:6px;">
           <span style="color:var(--green); font-weight:700;">&#10003;</span>
@@ -2059,12 +2720,22 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
   }
 
   // ===== LAYAR 2 (JAWABAN + REFERENSI) & LAYAR 4 (PERLINDUNGAN DOKUMEN) =====
-  const knowledge = (data.assistantKnowledge && data.assistantKnowledge[topic]) || {
-    question: "Berapa batas biaya penginapan untuk perjalanan dinas luar kota?",
-    answerHtml: "",
-    sources: [],
-    related: []
-  };
+  const customRag = assistant.customRagResult || null;
+  const knowledge = customRag
+    ? {
+        topicLabel: customRag.topicLabel,
+        question: query,
+        answerHtml: customRag.answerHtml,
+        sources: customRag.sources || [],
+        related: customRag.related || [],
+        followUpSuggestions: customRag.followUpSuggestions || []
+      }
+    : ((data.assistantKnowledge && data.assistantKnowledge[topic]) || {
+        question: "Berapa batas biaya penginapan untuk perjalanan dinas luar kota?",
+        answerHtml: "",
+        sources: [],
+        related: []
+      });
 
   const shownQuery = query.trim() || knowledge.question;
 
@@ -2084,7 +2755,9 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
     : "";
 
   const sourcesHtml = (knowledge.sources || []).map(function (src) {
-    const targetVer = escapeHtml(src.version || "3.0");
+    const openBtnHtml = src.docId
+      ? `<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { docId: '${escapeHtml(src.docId)}' })">Buka dokumen</button>`
+      : `<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { version: '${escapeHtml(src.version || "3.0")}' })">Buka dokumen</button>`;
     return `
       <div class="card" style="padding:14px; display:flex; flex-direction:column; gap:8px; box-shadow:none;">
         <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
@@ -2096,9 +2769,7 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
           ${src.quoteHtml}
         </div>
         <div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { version: '${targetVer}' })">
-            Buka dokumen
-          </button>
+          ${openBtnHtml}
         </div>
       </div>
     `;
@@ -2136,7 +2807,11 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
 
   const relatedHtml = relatedItems.map(function (item) {
     let onclickAttr = "KMApp.openModal('example')";
-    if (item.action === "download-template") {
+    if (item.action === "open-published-doc" && item.docId) {
+      onclickAttr = "KMApp.navigate('detail', { docId: '" + escapeHtml(item.docId) + "' })";
+    } else if (item.action === "open-upload") {
+      onclickAttr = "KMApp.navigate('upload')";
+    } else if (item.action === "download-template") {
       onclickAttr = "KMApp.openModal('download', { title: 'Templat SPPD (Versi 2.1)' })";
     } else if (item.action === "open-example") {
       onclickAttr = "KMApp.openModal('example')";
@@ -2200,8 +2875,9 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
         <div class="chat-sources-row">
           ${msg.citations.map(function (c) {
             const verAttr = c.version ? ` data-version="${escapeHtml(c.version)}"` : "";
+            const docAttr = c.docId ? ` data-doc-id="${escapeHtml(c.docId)}"` : "";
             return `
-              <button type="button" class="chat-source-chip" data-action="${escapeHtml(c.action || "open-doc")}"${verAttr}>
+              <button type="button" class="chat-source-chip" data-action="${escapeHtml(c.action || "open-doc")}"${verAttr}${docAttr}>
                 <strong>${escapeHtml(c.num || "[1]")}</strong>
                 <span>${escapeHtml(c.label)}</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -2287,9 +2963,10 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
           </p>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">
-              Buka Detail Dokumen
-            </button>
+            ${customRag && customRag.docId
+              ? `<button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate('detail', { docId: '${escapeHtml(customRag.docId)}' })">Buka Detail Dokumen</button>`
+              : `<button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">Buka Detail Dokumen</button>`
+            }
             <button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate('catalog', { sub: 'home' })">
               Lihat Katalog Rujukan
             </button>
@@ -2401,6 +3078,101 @@ window.KMViews.focusTimeline = function () {
 };
 
 window.KMViews.renderDetailDokumen = function (state, app) {
+  var customDocId = state && state.detail && state.detail.docId;
+  var customDoc = (customDocId && window.KMRag) ? window.KMRag.getPublishedDocById(customDocId) : null;
+
+  if (customDoc) {
+    var esc = (app && app.escapeHtml) ? app.escapeHtml : function (s) { return String(s || ""); };
+    var chunksHtml = (customDoc.chunks || []).map(function (ch) {
+      return `
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <h3>${esc(ch.heading)}</h3>
+          <p class="text-sm" style="color:var(--text); line-height:1.65;">${esc(ch.text)}</p>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <button type="button" class="pill-back" onclick="KMApp.navigate('catalog', { sub: 'category', categoryId: '${esc(customDoc.categoryId)}' })">
+          &larr; Kembali ke Katalog Rujukan
+        </button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="KMApp.askAboutPublishedDoc('${esc(customDoc.id)}')">
+            Tanya KAWAN tentang Dokumen Ini
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.openModal('download', { title: '${esc(customDoc.title)} (${esc(customDoc.versionLabel)})' })">
+            Unduh dokumen
+          </button>
+        </div>
+      </div>
+
+      <div class="split-70-30">
+        <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
+          <div class="hero-box">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="badge badge-gray" style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">${esc(customDoc.docNumber)}</span>
+              <span class="badge badge-green"><span class="b-dot"></span>${esc(customDoc.status || "Berlaku")}</span>
+              <span class="badge badge-blue">Terindeks RAG (${(customDoc.chunks || []).length} bagian)</span>
+            </div>
+            <h1>${esc(customDoc.title)}</h1>
+            <div class="text-sm muted">
+              ${esc(customDoc.versionLabel)} &bull; Diterbitkan ${esc(customDoc.effectiveDate)} &bull; Pemilik: ${esc(customDoc.owner)}
+            </div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; gap:16px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-light);">
+              <div>
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--primary);">
+                  PT Nusantara Karya Mandiri
+                </div>
+                <div class="text-xs muted">Dokumen Resmi Terbitan Kurator &bull; ${esc(customDoc.docNumber)}</div>
+              </div>
+              <div class="text-xs subtle" style="font-weight:500;">Sumber: ${esc(customDoc.sourceFile || "Unggahan Kurator")}</div>
+            </div>
+
+            ${chunksHtml}
+
+            <div style="background:var(--green-bg); border:1px solid var(--sage-border); border-radius:10px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:6px;">
+              <div style="display:flex; flex-direction:column; gap:2px; max-width:460px;">
+                <div style="font-size:14px; font-weight:700; color:var(--primary);">Ingin menanyakan isi dokumen ini?</div>
+                <div class="text-xs muted">Dokumen ini sudah aktif di indeks RAG KAWAN dengan sitasi langsung ke tiap bagian.</div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="KMApp.askAboutPublishedDoc('${esc(customDoc.id)}')">
+                  Tanya KAWAN Sekarang &rarr;
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('upload')">
+                  Kelola Dokumen
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="timeline-panel" aria-label="Status Indeks RAG">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <h2>Riwayat &amp; Indeks</h2>
+            <span class="badge badge-green">Aktif</span>
+          </div>
+          <p class="text-xs muted">Dokumen ini telah lolos review ekstraksi dan aktif digunakan sebagai rujukan KAWAN.</p>
+          <div class="tl-item">
+            <div class="tl-rail"><span class="tl-dot" style="background:#2E7D32;"></span></div>
+            <div class="tl-card active-current">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+                <strong style="font-size:13px; color:var(--text);">${esc(customDoc.versionLabel)}</strong>
+                <span class="badge badge-green"><span class="b-dot"></span>Berlaku</span>
+              </div>
+              <div class="text-xs subtle">${esc(customDoc.effectiveDate)}</div>
+              <div class="text-xs" style="color:var(--text); margin-top:2px;">Diterbitkan via Kurator Dokumen (${(customDoc.chunks || []).length} chunk RAG).</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
   var versionKey = (state && state.detail && state.detail.version) || '3.0';
   var doc = KMData.sopVersions[versionKey] || KMData.sopVersions['3.0'];
   var versions = ['3.0', '2.0', '1.0'];
@@ -2697,7 +3469,29 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
   var periodRaw = changesState.periodFilter || '90';
   var periodMax = parseInt(String(periodRaw), 10) || 90;
 
-  var allChanges = KMData.changesList || [];
+  var cats = (window.KMData && window.KMData.catalogCategories) || [];
+  function catTitleById(id) {
+    var found = cats.find(function (c) { return c.id === id; });
+    return found ? found.title : 'Kepegawaian';
+  }
+
+  var publishedChanges = (window.KMRag ? window.KMRag.getPublishedDocs() : []).map(function (d) {
+    return {
+      id: 'chg-' + d.id,
+      publishedDocId: d.id,
+      title: d.title,
+      taskType: catTitleById(d.categoryId),
+      periodDays: 0,
+      status: 'Baru',
+      badgeClass: 'badge-green',
+      versionTransition: d.versionLabel + ' (Terindeks RAG)',
+      effectiveDate: d.effectiveDate,
+      summary: d.summary || 'Dokumen baru diterbitkan dan langsung aktif di Katalog & Tanya KAWAN.',
+      primary: true
+    };
+  });
+
+  var allChanges = publishedChanges.concat(KMData.changesList || []);
   var filtered = allChanges.filter(function (item) {
     var matchTask = taskFilter === 'Semua' || item.taskType === taskFilter;
     var matchPeriod = (item.periodDays || 0) <= periodMax;
@@ -2737,14 +3531,12 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
               </div>
               <p class="text-sm" style="color:var(--text);">${item.summary}</p>
             </div>
-            <div style="display:flex; align-items:center; flex-shrink:0;">
-              <button
-                type="button"
-                class="btn ${item.primary ? 'btn-primary' : 'btn-soft'} btn-sm"
-                onclick="KMApp.navigate('changes', { sub: 'summary' })"
-              >
-                Baca ringkasan
-              </button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;">
+              ${item.publishedDocId
+                ? `<button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate('detail', { docId: '${item.publishedDocId}' })">Buka dokumen</button>
+                   <button type="button" class="btn btn-soft btn-sm" onclick="KMApp.askAboutPublishedDoc('${item.publishedDocId}')">Tanya KAWAN</button>`
+                : `<button type="button" class="btn ${item.primary ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="KMApp.navigate('changes', { sub: 'summary' })">Baca ringkasan</button>`
+              }
             </div>
           </div>
         `;
@@ -2820,6 +3612,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
   }
 
   function getDocActionAttr(doc) {
+    if (doc.publishedDocId) {
+      return "KMApp.navigate('detail', { docId: '" + doc.publishedDocId + "' })";
+    }
     if (doc.targetView === "modal-download") {
       return "KMApp.openModal('download', { title: 'Templat SPPD (Versi 2.1)' })";
     }
@@ -2833,10 +3628,13 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
   function renderHome(state) {
     var activeFilter = (state.catalog && state.catalog.filter) || "Semua";
     var categories = (window.KMData && window.KMData.catalogCategories) || [];
+    var publishedDocs = window.KMRag ? window.KMRag.getPublishedDocs() : [];
     var filtered = activeFilter === "Semua"
       ? categories
       : categories.filter(function (cat) {
-          return Array.isArray(cat.types) && cat.types.indexOf(activeFilter) !== -1;
+          var hasType = Array.isArray(cat.types) && cat.types.indexOf(activeFilter) !== -1;
+          var hasPubType = publishedDocs.some(function (d) { return d.categoryId === cat.id && d.jenis === activeFilter; });
+          return hasType || hasPubType;
         });
 
     var filterChipsHtml = FILTERS.map(function (f) {
@@ -2846,18 +3644,25 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
     var cardsHtml = filtered.map(function (cat) {
       var iconSvg = ICONS[cat.icon] || ICONS.doc;
-      var cardCls = cat.featured ? "task-card featured" : "task-card";
-      var countBadgeCls = cat.featured ? "badge badge-green" : "badge badge-gray";
+      var extraDocs = publishedDocs.filter(function (d) { return d.categoryId === cat.id; });
+      var totalCount = cat.count + extraDocs.length;
+      var cardCls = (cat.featured || extraDocs.length) ? "task-card featured" : "task-card";
+      var countBadgeCls = (cat.featured || extraDocs.length) ? "badge badge-green" : "badge badge-gray";
       var clickAttr = cat.id === "sppd"
-        ? "KMApp.navigate('catalog', { sub: 'sppd' })"
-        : "if(KMApp.showToast){KMApp.showToast('Menampilkan contoh daftar rujukan pada topik Pengajuan SPPD.');}else if(KMApp.toast){KMApp.toast('Menampilkan contoh daftar rujukan pada topik Pengajuan SPPD.');}KMApp.navigate('catalog', { sub: 'sppd' });";
+        ? "KMApp.navigate('catalog', { sub: 'sppd', categoryId: 'sppd' })"
+        : (extraDocs.length
+            ? "KMApp.navigate('catalog', { sub: 'category', categoryId: '" + cat.id + "' })"
+            : "if(KMApp.showToast){KMApp.showToast('Menampilkan contoh daftar rujukan pada topik Pengajuan SPPD.');}KMApp.navigate('catalog', { sub: 'sppd', categoryId: 'sppd' });");
 
       return '' +
         '<button type="button" class="' + cardCls + '" onclick="' + clickAttr + '">' +
           '<div style="display:flex;flex-direction:column;gap:12px;">' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
               '<div class="icon-box">' + iconSvg + '</div>' +
-              '<span class="' + countBadgeCls + '">' + cat.count + ' dokumen</span>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                (extraDocs.length ? '<span class="badge badge-blue">+' + extraDocs.length + ' baru</span>' : '') +
+                '<span class="' + countBadgeCls + '">' + totalCount + ' dokumen</span>' +
+              '</div>' +
             '</div>' +
             '<div>' +
               '<h3 style="margin-bottom:4px;">' + cat.title + '</h3>' +
@@ -2872,8 +3677,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
     return '' +
       '<div class="hero-box">' +
-        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
           '<span class="badge badge-green"><span class="b-dot"></span>Katalog Tugas</span>' +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen Baru</button>' +
         '</div>' +
         '<h1>Katalog Rujukan</h1>' +
         '<p class="muted">Pilih jenis tugas Anda untuk melihat dokumen resmi yang terkait.</p>' +
@@ -2886,21 +3692,44 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       '</div>';
   }
 
-  function renderSppdList() {
-    var docs = (window.KMData && window.KMData.sppdDocuments) || [];
+  function renderCategoryList(state) {
+    var catId = (state && state.catalog && state.catalog.categoryId) || "sppd";
+    var categories = (window.KMData && window.KMData.catalogCategories) || [];
+    var catObj = categories.find(function (c) { return c.id === catId; }) || { id: "sppd", title: "Pengajuan SPPD", desc: "Daftar rujukan resmi berisi prosedur, peraturan biaya, templat formulir, dan contoh pengajuan perjalanan dinas." };
+
+    var publishedDocs = (window.KMRag ? window.KMRag.getPublishedDocs() : [])
+      .filter(function (d) { return d.categoryId === catId; })
+      .map(function (d) {
+        return {
+          id: d.id,
+          publishedDocId: d.id,
+          name: d.title,
+          jenis: d.jenis || "Prosedur",
+          status: d.status || "Berlaku",
+          version: d.version,
+          versionLabel: d.versionLabel,
+          date: d.effectiveDate,
+          owner: d.owner,
+          legacy: false,
+          isUploaded: true
+        };
+      });
+
+    var baseDocs = catId === "sppd" ? ((window.KMData && window.KMData.sppdDocuments) || []) : [];
+    var docs = publishedDocs.concat(baseDocs);
 
     var desktopRowsHtml = docs.map(function (doc) {
       var rowCls = doc.legacy ? ' class="legacy-row"' : "";
-      var legacyTag = doc.legacy
+      var extraTag = doc.legacy
         ? ' <span class="badge badge-gray" style="margin-left:6px;">Versi lama</span>'
-        : "";
+        : (doc.isUploaded ? ' <span class="badge badge-blue" style="margin-left:6px;">Baru diunggah</span>' : "");
       var actionJs = getDocActionAttr(doc);
 
       return '' +
         '<tr' + rowCls + '>' +
           '<td>' +
             '<div style="font-weight:600;color:' + (doc.legacy ? 'var(--muted)' : 'var(--text)') + ';">' +
-              doc.name + legacyTag +
+              doc.name + extraTag +
             '</div>' +
           '</td>' +
           '<td><span class="badge badge-gray">' + doc.jenis + '</span></td>' +
@@ -2918,9 +3747,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       var cardStyle = doc.legacy
         ? ' style="background:var(--gray-row);color:var(--muted);padding:14px;display:flex;flex-direction:column;gap:10px;"'
         : ' style="padding:14px;display:flex;flex-direction:column;gap:10px;"';
-      var legacyTag = doc.legacy
+      var extraTag = doc.legacy
         ? '<span class="badge badge-gray">Versi lama</span>'
-        : "";
+        : (doc.isUploaded ? '<span class="badge badge-blue">Baru diunggah</span>' : "");
       var actionJs = getDocActionAttr(doc);
 
       return '' +
@@ -2931,7 +3760,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
             '<span class="badge badge-gray">' + doc.jenis + '</span>' +
-            legacyTag +
+            extraTag +
           '</div>' +
           '<div class="text-xs muted">' + doc.versionLabel + ' &bull; ' + doc.date + ' &bull; ' + doc.owner + '</div>' +
           '<div>' +
@@ -2943,12 +3772,12 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     return '' +
       '<div>' +
         '<button type="button" class="pill-back" onclick="KMApp.navigate(\'catalog\', { sub: \'home\' })">' +
-          '&larr; Katalog Rujukan &gt; Pengajuan SPPD' +
+          '&larr; Katalog Rujukan &gt; ' + catObj.title +
         '</button>' +
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:4px;">' +
-        '<h1>Pengajuan SPPD</h1>' +
-        '<p class="muted">Daftar rujukan resmi berisi prosedur, peraturan biaya, templat formulir, dan contoh pengajuan perjalanan dinas.</p>' +
+        '<h1>' + catObj.title + '</h1>' +
+        '<p class="muted">' + catObj.desc + '</p>' +
       '</div>' +
       '<div class="split-75-25">' +
         '<div>' +
@@ -2977,17 +3806,18 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
         '<aside class="card" style="background:var(--sage-surface);border-color:var(--sage-border);display:flex;flex-direction:column;gap:14px;padding:18px;">' +
           '<div>' +
             '<h3 style="margin-bottom:4px;">Masih ragu?</h3>' +
-            '<p class="text-xs muted">Hubungi penanggung jawab dokumen SDM jika ada kondisi perjalanan dinas khusus.</p>' +
+            '<p class="text-xs muted">Hubungi penanggung jawab dokumen SDM jika ada kondisi khusus atau unggah pembaruan dokumen.</p>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border-light);border-radius:8px;padding:10px 12px;">' +
             '<div class="avatar" style="flex-shrink:0;">RN</div>' +
             '<div>' +
               '<div style="font-weight:600;font-size:13px;">Rina, Divisi SDM</div>' +
-              '<div class="text-xs muted">PIC Prosedur SPPD</div>' +
+              '<div class="text-xs muted">PIC Prosedur SDM</div>' +
             '</div>' +
           '</div>' +
           '<div style="display:flex;flex-direction:column;gap:8px;">' +
-            '<button type="button" class="btn btn-primary btn-full" onclick="KMApp.openModal(\'pic\', { context: \'Pengajuan SPPD\' })">Hubungi PIC</button>' +
+            '<button type="button" class="btn btn-primary btn-full" onclick="KMApp.openModal(\'pic\', { context: \'' + catObj.title + '\' })">Hubungi PIC</button>' +
+            '<button type="button" class="btn btn-soft btn-full" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen Baru</button>' +
             '<button type="button" class="btn btn-secondary btn-full" onclick="KMApp.openModal(\'faq\')">Lihat FAQ terkait</button>' +
           '</div>' +
         '</aside>' +
@@ -2996,10 +3826,287 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
   window.KMViews.renderKatalogRujukan = function (state, app) {
     var sub = (state && state.catalog && state.catalog.sub) || "home";
-    if (sub === "sppd") {
-      return renderSppdList(state, app);
+    if (sub === "sppd" || sub === "category") {
+      return renderCategoryList(state, app);
     }
     return renderHome(state, app);
+  };
+})();
+
+
+// ===== views/kelola-dokumen.js =====
+// Halaman 5: Unggah & Kelola Dokumen (Mini-RAG Pipeline: Unggah -> Review Ekstraksi -> Publish)
+// Namespace: window.KMViews.renderKelolaDokumen
+(function () {
+  window.KMViews = window.KMViews || {};
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getCategoryTitle(catId) {
+    var cats = (window.KMData && window.KMData.catalogCategories) || [];
+    for (var i = 0; i < cats.length; i++) {
+      if (cats[i].id === catId) return cats[i].title;
+    }
+    return "Kepegawaian";
+  }
+
+  function renderStepper(activeStep) {
+    var steps = [
+      { num: 1, label: "1. Unggah Dokumen" },
+      { num: 2, label: "2. Review Ekstraksi & Chunk" },
+      { num: 3, label: "3. Terbit & Aktif di KAWAN" }
+    ];
+    return '<div class="rag-stepper">' +
+      steps.map(function (st) {
+        var cls = st.num === activeStep
+          ? "rag-step active"
+          : st.num < activeStep
+            ? "rag-step done"
+            : "rag-step";
+        return '<div class="' + cls + '">' +
+          '<span class="rag-step-num">' + (st.num < activeStep ? "&#10003;" : st.num) + '</span>' +
+          '<span>' + st.label + '</span>' +
+        '</div>';
+      }).join("") +
+    '</div>';
+  }
+
+  function renderPublishedList(publishedDocs) {
+    if (!publishedDocs.length) {
+      return '<div class="card" style="padding:16px; background:var(--sage-bg); display:flex; flex-direction:column; gap:6px;">' +
+        '<div style="font-weight:600; font-size:14px;">Dokumen Terbitan Sesi Ini (0)</div>' +
+        '<div class="text-xs muted">Belum ada dokumen tambahan yang diterbitkan. Unggah file PDF/DOCX/TXT atau pilih dokumen sampel di atas untuk langsung mencoba alur RAG KAWAN.</div>' +
+      '</div>';
+    }
+
+    var rowsHtml = publishedDocs.map(function (doc) {
+      var chunkCount = (doc.chunks || []).length;
+      return '<div class="card rag-pub-item">' +
+        '<div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:0;">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+            '<strong style="font-size:14px; color:var(--text);">' + esc(doc.title) + '</strong>' +
+            '<span class="badge badge-green"><span class="b-dot"></span>Terindeks RAG (' + chunkCount + ' bagian)</span>' +
+            '<span class="badge badge-gray">' + esc(getCategoryTitle(doc.categoryId)) + '</span>' +
+          '</div>' +
+          '<div class="text-xs muted">' + esc(doc.docNumber) + ' &bull; ' + esc(doc.versionLabel) + ' &bull; ' + esc(doc.owner) + ' &bull; ' + esc(doc.effectiveDate) + '</div>' +
+        '</div>' +
+        '<div class="rag-pub-actions">' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="KMApp.askAboutPublishedDoc(\'' + esc(doc.id) + '\')">Tanya KAWAN</button>' +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate(\'detail\', { docId: \'' + esc(doc.id) + '\' })">Buka</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.deletePublishedDoc(\'' + esc(doc.id) + '\')">Hapus</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    return '<div style="display:flex; flex-direction:column; gap:10px;">' +
+      '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
+        '<h3>Dokumen Terbitan Aktif (' + publishedDocs.length + ')</h3>' +
+        '<span class="text-xs muted">Otomatis tersedia di Katalog Rujukan, Apa yang Berubah &amp; Tanya KAWAN</span>' +
+      '</div>' +
+      rowsHtml +
+    '</div>';
+  }
+
+  window.KMViews.renderKelolaDokumen = function (state) {
+    var cur = (state && state.curator) || { step: 1, loading: false, loadingMsg: "", error: "", pasteText: "", draft: null, lastPublishedId: null };
+    var publishedDocs = window.KMRag ? window.KMRag.getPublishedDocs() : [];
+    var categories = (window.KMData && window.KMData.catalogCategories) || [];
+
+    var stepContent = "";
+
+    // ===== STEP 1: UNGGAH DOKUMEN =====
+    if (cur.step === 1) {
+      stepContent = '' +
+        '<div class="card" style="display:flex; flex-direction:column; gap:16px;">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
+            '<div>' +
+              '<h3>Langkah 1: Unggah atau Pilih Sumber Dokumen</h3>' +
+              '<p class="text-xs muted" style="margin-top:2px;">Mendukung .pdf (berbasis teks), .docx, .txt, .md dengan lazy-load parser (0 KB saat idle).</p>' +
+            '</div>' +
+            '<span class="badge badge-blue">Lazy-Load PDF &amp; DOCX</span>' +
+          '</div>' +
+
+          (cur.error ? '<div class="login-error">' + esc(cur.error) + '</div>' : '') +
+
+          (cur.loading
+            ? '<div class="rag-loading-box">' +
+                '<div class="login-spinner" style="width:32px;height:32px;"></div>' +
+                '<div style="font-size:14px; font-weight:600; color:var(--text);">' + esc(cur.loadingMsg || "Mengekstrak dokumen...") + '</div>' +
+                '<div class="text-xs muted">Memecah isi dokumen menjadi potongan pengetahuan (chunks) untuk indeks KAWAN.</div>' +
+              '</div>'
+            : '<label class="rag-dropzone" for="curator-file-input">' +
+                '<input id="curator-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,.json" onchange="KMApp.handleCuratorFile(this)" style="display:none;" />' +
+                '<div class="rag-drop-icon" aria-hidden="true">&#128196;</div>' +
+                '<div style="font-weight:600; color:var(--primary); font-size:14px;">Pilih File Dokumen (PDF, DOCX, TXT, MD)</div>' +
+                '<div class="text-xs muted">Klik untuk memilih file dari perangkat atau iPhone Anda</div>' +
+              '</label>' +
+
+              '<div style="display:flex; flex-direction:column; gap:8px;">' +
+                '<div class="text-xs muted" style="font-weight:600;">Atau coba cepat dengan dokumen sampel siap pakai:</div>' +
+                '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+                  '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.loadCuratorSample(\'hybrid\')">+ Sampel: SOP Kerja Hybrid &amp; WFH v2.0</button>' +
+                  '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.loadCuratorSample(\'lembur\')">+ Sampel: SOP Lembur &amp; Akhir Pekan v1.5</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div style="border-top:1px solid var(--border-light); padding-top:14px; display:flex; flex-direction:column; gap:10px;">' +
+                '<div class="form-field">' +
+                  '<label for="curator-paste-input">Atau tempel (paste) teks dokumen langsung di sini</label>' +
+                  '<textarea id="curator-paste-input" rows="5" placeholder="Tempel isi SOP / kebijakan internal (pisahkan tiap pasal atau bagian dengan baris kosong)...">' + esc(cur.pasteText || "") + '</textarea>' +
+                '</div>' +
+                '<div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;">' +
+                  '<button type="button" class="btn btn-primary" onclick="KMApp.extractFromPaste()">Ekstrak &amp; Review Teks &rarr;</button>' +
+                '</div>' +
+              '</div>'
+          ) +
+        '</div>';
+    }
+
+    // ===== STEP 2: REVIEW EKSTRAKSI & CHUNKING =====
+    if (cur.step === 2 && cur.draft) {
+      var d = cur.draft;
+      var catOptions = categories.map(function (c) {
+        return '<option value="' + esc(c.id) + '" ' + (d.categoryId === c.id ? "selected" : "") + '>' + esc(c.title) + '</option>';
+      }).join("");
+
+      var jenisList = ["Prosedur", "Peraturan", "Templat", "Contoh kasus"];
+      var jenisOptions = jenisList.map(function (j) {
+        return '<option value="' + esc(j) + '" ' + (d.jenis === j ? "selected" : "") + '>' + esc(j) + '</option>';
+      }).join("");
+
+      var chunksHtml = (d.chunks || []).map(function (ch, idx) {
+        var kwBadges = (ch.keywords || []).slice(0, 4).map(function (k) {
+          return '<span class="badge badge-gray">#' + esc(k) + '</span>';
+        }).join("");
+
+        return '<div class="rag-chunk-card">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
+            '<span class="badge badge-green">Chunk #' + (idx + 1) + '</span>' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.removeDraftChunk(' + idx + ')">Hapus bagian</button>' +
+          '</div>' +
+          '<div class="form-field">' +
+            '<label>Judul Bagian / Pasal</label>' +
+            '<input type="text" value="' + esc(ch.heading) + '" onchange="KMApp.updateDraftChunk(' + idx + ', \'heading\', this.value)" />' +
+          '</div>' +
+          '<div class="form-field">' +
+            '<label>Teks Potongan Pengetahuan (Diindeks ke KAWAN)</label>' +
+            '<textarea rows="3" onchange="KMApp.updateDraftChunk(' + idx + ', \'text\', this.value)">' + esc(ch.text) + '</textarea>' +
+          '</div>' +
+          (kwBadges ? '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"><span class="text-xs muted">Kata kunci:</span>' + kwBadges + '</div>' : '') +
+        '</div>';
+      }).join("");
+
+      stepContent = '' +
+        '<div class="card" style="display:flex; flex-direction:column; gap:16px;">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-light);">' +
+            '<div>' +
+              '<h3>Langkah 2: Review Hasil Ekstraksi &amp; Potongan RAG</h3>' +
+              '<p class="text-xs muted" style="margin-top:2px;">Sumber: <strong>' + esc(d.sourceFile) + '</strong> &bull; Periksa metadata &amp; isi sebelum diterbitkan.</p>' +
+            '</div>' +
+            '<span class="badge badge-amber">Menunggu Review Kurator</span>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div class="form-field">' +
+              '<label>Judul Dokumen</label>' +
+              '<input type="text" value="' + esc(d.title) + '" onchange="KMApp.updateDraftField(\'title\', this.value)" />' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label>Nomor Dokumen</label>' +
+              '<input type="text" value="' + esc(d.docNumber) + '" onchange="KMApp.updateDraftField(\'docNumber\', this.value)" />' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label>Kategori Katalog Rujukan</label>' +
+              '<select class="select-control" onchange="KMApp.updateDraftField(\'categoryId\', this.value)">' + catOptions + '</select>' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label>Jenis Dokumen</label>' +
+              '<select class="select-control" onchange="KMApp.updateDraftField(\'jenis\', this.value)">' + jenisOptions + '</select>' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label>Versi</label>' +
+              '<input type="text" value="' + esc(d.version) + '" onchange="KMApp.updateDraftField(\'version\', this.value)" />' +
+            '</div>' +
+            '<div class="form-field">' +
+              '<label>Pemilik / Divisi</label>' +
+              '<input type="text" value="' + esc(d.owner) + '" onchange="KMApp.updateDraftField(\'owner\', this.value)" />' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="form-field">' +
+            '<label>Ringkasan Singkat (Ditampilkan di Katalog &amp; Apa yang Berubah)</label>' +
+            '<textarea rows="2" onchange="KMApp.updateDraftField(\'summary\', this.value)">' + esc(d.summary) + '</textarea>' +
+          '</div>' +
+
+          '<div style="display:flex; flex-direction:column; gap:10px; padding-top:8px; border-top:1px solid var(--border-light);">' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
+              '<div>' +
+                '<h3 style="font-size:14px;">Potongan Pengetahuan / RAG Chunks (' + (d.chunks || []).length + ')</h3>' +
+                '<div class="text-xs muted">Setiap chunk akan menjadi rujukan sitasi saat pegawai bertanya ke KAWAN.</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.addDraftChunk()">+ Tambah Bagian</button>' +
+            '</div>' +
+            chunksHtml +
+          '</div>' +
+
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--border-light);">' +
+            '<button type="button" class="btn btn-secondary" onclick="KMApp.resetCuratorStep()">&larr; Ganti Dokumen</button>' +
+            '<button type="button" class="btn btn-primary" onclick="KMApp.publishCuratorDraft()">Terbitkan ke Katalog &amp; Indeks KAWAN &#10003;</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // ===== STEP 3: BERHASIL DITERBITKAN =====
+    if (cur.step === 3) {
+      var pubDoc = window.KMRag ? window.KMRag.getPublishedDocById(cur.lastPublishedId) : null;
+      var sampleQ = (pubDoc && pubDoc.sampleQuestions && pubDoc.sampleQuestions[0])
+        ? pubDoc.sampleQuestions[0]
+        : "Apa ketentuan utama dokumen terbaru?";
+
+      stepContent = '' +
+        '<div class="card" style="background:var(--green-bg); border-color:var(--sage-border); display:flex; flex-direction:column; gap:14px;">' +
+          '<div style="display:flex; align-items:center; gap:12px;">' +
+            '<div class="login-check" style="width:40px;height:40px;font-size:18px;flex-shrink:0;">&#10003;</div>' +
+            '<div>' +
+              '<h3 style="color:var(--primary);">Dokumen Berhasil Diterbitkan &amp; Diindeks ke KAWAN!</h3>' +
+              '<p class="text-xs muted" style="margin-top:2px;">' +
+                (pubDoc ? esc(pubDoc.title) + ' (' + esc(pubDoc.versionLabel) + ') • ' + (pubDoc.chunks || []).length + ' chunk RAG aktif.' : 'Dokumen aktif di katalog dan pencarian KAWAN.') +
+              '</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="background:var(--white); border:1px solid var(--sage-border); border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:4px;">' +
+            '<div class="text-xs muted" style="font-weight:600;">Contoh pertanyaan yang kini langsung bisa dijawab KAWAN:</div>' +
+            '<div style="font-size:14px; font-weight:600; color:var(--text);">"' + esc(sampleQ) + '"</div>' +
+          '</div>' +
+
+          '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+            (pubDoc ? '<button type="button" class="btn btn-primary" onclick="KMApp.askAboutPublishedDoc(\'' + esc(pubDoc.id) + '\')">Coba Tanya KAWAN Sekarang &rarr;</button>' : '') +
+            (pubDoc ? '<button type="button" class="btn btn-soft" onclick="KMApp.navigate(\'catalog\', { sub: \'category\', categoryId: \'' + esc(pubDoc.categoryId) + '\' })">Lihat di Katalog Rujukan</button>' : '') +
+            (pubDoc ? '<button type="button" class="btn btn-secondary" onclick="KMApp.navigate(\'detail\', { docId: \'' + esc(pubDoc.id) + '\' })">Buka Detail Dokumen</button>' : '') +
+            '<button type="button" class="btn btn-secondary" onclick="KMApp.resetCuratorStep()">Unggah Dokumen Lain</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="hero-box">' +
+        '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+          '<span class="badge badge-green"><span class="b-dot"></span>Kurator Pengetahuan (Mini-RAG)</span>' +
+        '</div>' +
+        '<h1>Unggah &amp; Kelola Dokumen</h1>' +
+        '<p class="muted">Simulasi alur unggah dokumen, tinjau hasil ekstraksi &amp; chunking, lalu terbitkan langsung ke Katalog dan indeks tanya-jawab KAWAN.</p>' +
+      '</div>' +
+      renderStepper(cur.step || 1) +
+      stepContent +
+      renderPublishedList(publishedDocs);
   };
 })();
 
@@ -3417,19 +4524,31 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       feedback: null,
       searching: false,
       thread: [],
-      thinking: false
+      thinking: false,
+      customRagResult: null
     },
     catalog: {
       sub: "home",
-      filter: "Semua"
+      filter: "Semua",
+      categoryId: "sppd"
     },
     detail: {
-      version: "3.0"
+      version: "3.0",
+      docId: null
     },
     changes: {
       sub: "list",
       taskFilter: "Semua",
       periodFilter: "30"
+    },
+    curator: {
+      step: 1,
+      loading: false,
+      loadingMsg: "",
+      error: "",
+      pasteText: "",
+      draft: null,
+      lastPublishedId: null
     },
     modal: {
       open: false,
@@ -3758,17 +4877,27 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       recordStep(state.assistant.mode === "home" ? "H4" : state.assistant.mode === "answer" ? "J" : "N");
     } else if (route === "catalog") {
       state.catalog.sub = params.sub || "home";
+      if (params.categoryId) state.catalog.categoryId = params.categoryId;
+      else if (state.catalog.sub === "sppd") state.catalog.categoryId = "sppd";
       if (params.filter) state.catalog.filter = params.filter;
-      recordStep(state.catalog.sub === "sppd" ? "L" : "P2");
+      recordStep(state.catalog.sub === "sppd" || state.catalog.sub === "category" ? "L" : "P2");
     } else if (route === "detail") {
-      state.detail.version = params.version || "3.0";
-      const isLeg = state.detail.version !== "3.0";
-      recordStep(isLeg ? `P1(v${state.detail.version})->B` : "P1(v3.0)");
+      if (params.docId) {
+        state.detail.docId = params.docId;
+        recordStep("P1(Upload)");
+      } else {
+        state.detail.docId = null;
+        state.detail.version = params.version || "3.0";
+        const isLeg = state.detail.version !== "3.0";
+        recordStep(isLeg ? `P1(v${state.detail.version})->B` : "P1(v3.0)");
+      }
     } else if (route === "changes") {
       state.changes.sub = params.sub || "list";
       if (params.taskFilter) state.changes.taskFilter = params.taskFilter;
       if (params.periodFilter) state.changes.periodFilter = params.periodFilter;
       recordStep(state.changes.sub === "summary" ? "P3(Ringkasan)" : "P3(Daftar)");
+    } else if (route === "upload") {
+      recordStep("U(Kurator)");
     }
 
     render();
@@ -3791,7 +4920,19 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     state.assistant.feedback = null;
     state.assistant.thread = [];
     state.assistant.thinking = false;
+    state.assistant.customRagResult = null;
     recordStep("H4->S1");
+
+    // 1. Check user-published RAG documents first (live Mini-RAG index)
+    const ragHit = window.KMRag ? window.KMRag.searchPublished(q) : null;
+    if (ragHit) {
+      state.assistant.mode = "answer";
+      state.assistant.topic = "custom";
+      state.assistant.customRagResult = ragHit;
+      pushTrail("D1(RAG)->J");
+      render();
+      return;
+    }
 
     const low = q.toLowerCase();
     const isSppd = /sppd|penginapan|hotel|dinas|biaya|perjalanan|uang makan|kuitansi/.test(low);
@@ -3813,6 +4954,22 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     const q = (question || "").trim();
     const low = q.toLowerCase();
     const knowledgeMap = (window.KMData && window.KMData.assistantKnowledge) || {};
+
+    // 0. If chatting inside a user-published RAG document (or matching any published doc)
+    if (window.KMRag) {
+      const activeDocId = state.assistant.customRagResult ? state.assistant.customRagResult.docId : null;
+      const docRagHit = activeDocId ? window.KMRag.searchPublished(q, activeDocId) : null;
+      const anyRagHit = docRagHit || window.KMRag.searchPublished(q);
+      if (anyRagHit) {
+        return {
+          grounded: true,
+          html: anyRagHit.answerHtml,
+          citations: anyRagHit.citations || [],
+          contextQuery: q
+        };
+      }
+    }
+
     const isExplicitOutOfScope = /penarikan online|laundry|parkir|bonus|lembur|gaji|pajak|saham|cuti hamil|resign/.test(low);
 
     if (!isExplicitOutOfScope) {
@@ -3870,7 +5027,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     }
 
     // 3. Honest RAG Guardrail: not covered in official active documents
-    const topicName = (knowledgeMap[activeTopic] && knowledgeMap[activeTopic].topicLabel) || "dokumen resmi yang berlaku";
+    const topicName = (state.assistant.customRagResult && state.assistant.customRagResult.topicLabel)
+      || (knowledgeMap[activeTopic] && knowledgeMap[activeTopic].topicLabel)
+      || "dokumen resmi yang berlaku";
     return {
       grounded: false,
       html: `Saya tidak menemukan ketentuan yang menjawab <em>"${escapeHtml(q)}"</em> pada <strong>${escapeHtml(topicName)}</strong> maupun dokumen resmi aktif lainnya. <strong>KAWAN tidak menjawab tanpa sumber resmi</strong>; Anda dapat langsung mengonfirmasi hal ini ke PIC SDM agar tidak salah prosedur.`,
@@ -3942,6 +5101,140 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     state.assistant.thinking = false;
     render();
     showToast("Percakapan lanjutan dibersihkan.");
+  }
+
+  // ===== KURATOR DOKUMEN & MINI-RAG PIPELINE =====
+  async function handleCuratorFile(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file || !window.KMRag) return;
+    state.curator.error = "";
+    state.curator.loading = true;
+    state.curator.loadingMsg = "Menyiapkan ekstraksi " + file.name + "...";
+    render();
+
+    try {
+      const extracted = await window.KMRag.extractFile(file, function (msg) {
+        state.curator.loadingMsg = msg;
+        render();
+      });
+      state.curator.draft = window.KMRag.parseRawToDraft(extracted.text, extracted.fileName);
+      state.curator.loading = false;
+      state.curator.step = 2;
+      render();
+      showToast("Berhasil mengekstrak " + state.curator.draft.chunks.length + " bagian pengetahuan.");
+    } catch (err) {
+      state.curator.loading = false;
+      state.curator.error = (err && err.message) ? err.message : "Gagal mengekstrak file.";
+      render();
+    } finally {
+      if (inputEl) inputEl.value = "";
+    }
+  }
+
+  function loadCuratorSample(sampleKey) {
+    if (!window.KMRag || !window.KMRag.SAMPLE_DOCS[sampleKey]) return;
+    const sample = window.KMRag.SAMPLE_DOCS[sampleKey];
+    state.curator.error = "";
+    state.curator.loading = false;
+    state.curator.draft = window.KMRag.parseRawToDraft(sample.rawText, sample.fileName);
+    state.curator.step = 2;
+    render();
+    showToast("Dokumen sampel diekstrak (" + state.curator.draft.chunks.length + " bagian). Silakan review.");
+  }
+
+  function extractFromPaste() {
+    const el = document.getElementById("curator-paste-input");
+    const txt = el ? el.value.trim() : "";
+    state.curator.pasteText = txt;
+    if (txt.length < 30) {
+      state.curator.error = "Tempel minimal 1 paragraf isi dokumen (minimal 30 karakter) untuk diekstrak.";
+      render();
+      return;
+    }
+    state.curator.error = "";
+    state.curator.draft = window.KMRag.parseRawToDraft(txt, "Teks Tempelan Manual");
+    state.curator.step = 2;
+    render();
+    showToast("Teks diekstrak menjadi " + state.curator.draft.chunks.length + " bagian pengetahuan.");
+  }
+
+  function updateDraftField(field, val) {
+    if (!state.curator.draft) return;
+    state.curator.draft[field] = val;
+  }
+
+  function updateDraftChunk(idx, field, val) {
+    if (!state.curator.draft || !state.curator.draft.chunks || !state.curator.draft.chunks[idx]) return;
+    state.curator.draft.chunks[idx][field] = val;
+  }
+
+  function removeDraftChunk(idx) {
+    if (!state.curator.draft || !state.curator.draft.chunks) return;
+    if (state.curator.draft.chunks.length <= 1) {
+      showToast("Minimal harus ada 1 bagian pengetahuan.");
+      return;
+    }
+    state.curator.draft.chunks.splice(idx, 1);
+    render();
+  }
+
+  function addDraftChunk() {
+    if (!state.curator.draft) return;
+    state.curator.draft.chunks = state.curator.draft.chunks || [];
+    state.curator.draft.chunks.push({
+      id: "ch-" + (state.curator.draft.chunks.length + 1),
+      heading: "Bagian " + (state.curator.draft.chunks.length + 1),
+      text: "",
+      keywords: []
+    });
+    render();
+  }
+
+  function publishCuratorDraft() {
+    if (!state.curator.draft || !window.KMRag) return;
+    const validChunks = (state.curator.draft.chunks || []).filter(c => String(c.text || "").trim().length > 0);
+    if (!validChunks.length) {
+      showToast("Isi minimal 1 bagian teks sebelum menerbitkan dokumen.");
+      return;
+    }
+    const published = window.KMRag.publishDraft(state.curator.draft);
+    state.curator.lastPublishedId = published.id;
+    state.curator.draft = null;
+    state.curator.pasteText = "";
+    state.curator.step = 3;
+    recordStep("U->Publish");
+    render();
+    showToast("Dokumen '" + published.title + "' resmi diterbitkan & aktif di KAWAN!");
+  }
+
+  function resetCuratorStep() {
+    state.curator.step = 1;
+    state.curator.loading = false;
+    state.curator.error = "";
+    state.curator.draft = null;
+    render();
+  }
+
+  function deletePublishedDoc(docId) {
+    if (!window.KMRag) return;
+    window.KMRag.deletePublishedDoc(docId);
+    if (state.detail.docId === docId) state.detail.docId = null;
+    if (state.assistant.customRagResult && state.assistant.customRagResult.docId === docId) {
+      state.assistant.customRagResult = null;
+      state.assistant.mode = "home";
+    }
+    render();
+    showToast("Dokumen terbitan dihapus dari katalog & indeks KAWAN.");
+  }
+
+  function askAboutPublishedDoc(docId) {
+    if (!window.KMRag) return;
+    const doc = window.KMRag.getPublishedDocById(docId);
+    if (!doc) return;
+    const sampleQ = (doc.sampleQuestions && doc.sampleQuestions[0])
+      ? doc.sampleQuestions[0]
+      : ("Apa ketentuan utama pada " + doc.title + "?");
+    askAssistant(sampleQ);
   }
 
   function handleAssistantSubmit(event) {
@@ -4134,7 +5427,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       { id: "assistant", label: "Beranda (Tanya KAWAN)", short: "Beranda" },
       { id: "catalog", label: "Katalog Rujukan", short: "Katalog" },
       { id: "detail", label: "Dokumen", short: "Dokumen" },
-      { id: "changes", label: "Apa yang Berubah", short: "Perubahan" }
+      { id: "changes", label: "Apa yang Berubah", short: "Perubahan" },
+      { id: "upload", label: "Unggah Dokumen", short: "Unggah" }
     ];
     const sideNav = document.getElementById("sidebar-nav");
     if (sideNav) {
@@ -4192,6 +5486,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
         mainEl.innerHTML = window.KMViews.renderDetailDokumen(state, window.KMApp);
       } else if (state.route === "changes") {
         mainEl.innerHTML = window.KMViews.renderApaYangBerubah(state, window.KMApp);
+      } else if (state.route === "upload" && window.KMViews.renderKelolaDokumen) {
+        mainEl.innerHTML = window.KMViews.renderKelolaDokumen(state, window.KMApp);
       }
     }
     renderModalOnly();
@@ -4204,6 +5500,10 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     const act = target.getAttribute("data-action");
     if (act === "open-doc") {
       navigate("detail", { version: target.getAttribute("data-version") || "3.0" });
+    } else if (act === "open-published-doc") {
+      navigate("detail", { docId: target.getAttribute("data-doc-id") || "" });
+    } else if (act === "open-upload") {
+      navigate("upload");
     } else if (act === "open-catalog") {
       navigate("catalog", { sub: "home" });
     } else if (act === "open-catalog-sppd") {
@@ -4232,6 +5532,17 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     askFollowUp,
     handleFollowUpSubmit,
     clearFollowUpThread,
+    handleCuratorFile,
+    loadCuratorSample,
+    extractFromPaste,
+    updateDraftField,
+    updateDraftChunk,
+    removeDraftChunk,
+    addDraftChunk,
+    publishCuratorDraft,
+    resetCuratorStep,
+    deletePublishedDoc,
+    askAboutPublishedDoc,
     handleAssistantSubmit,
     handleHeaderSearch,
     toggleProtection,
