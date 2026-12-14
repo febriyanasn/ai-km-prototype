@@ -1,0 +1,3438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Assisted Knowledge Management — Prototipe Interaktif Step Testing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --primary: #1B5E3A;
+  --primary-hover: #14482C;
+  --sage-bg: #F3F6F3;
+  --sage-surface: #EEF4EF;
+  --sage-pill: #D8EBDD;
+  --sage-border: #C3DEC9;
+  --white: #FFFFFF;
+  --border: #DDE5DE;
+  --border-light: #EBF0EC;
+  --text: #18241C;
+  --muted: #586B5E;
+  --subtle: #879A8D;
+  --green: #2E7D32;
+  --green-bg: #E3F4E8;
+  --amber: #B26A00;
+  --amber-bg: #FFF8E1;
+  --amber-border: #F5CC7A;
+  --hl-yellow: #FEF08A;
+  --red: #C62828;
+  --red-bg: #FFEBEE;
+  --gray-row: #F1F3F2;
+  --gray-tag: #E2E6E4;
+  --purple: #5E35B1;
+  --purple-bg: #EDE7F6;
+  --blue: #2251FF;
+  --blue-bg: #E6ECFF;
+  --shadow: 0 2px 10px rgba(24, 36, 28, 0.05);
+  --shadow-lg: 0 12px 32px rgba(24, 36, 28, 0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #E7ECE8;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ===== STEP TESTING CONTROL BAR (FACILITATOR / SPEED TRACKER) ===== */
+.tester-bar {
+  width: 100%;
+  max-width: 1440px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tester-bar.hidden-mode { display: none; }
+.tester-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tester-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tester-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.t-btn {
+  border: 1px solid var(--border);
+  background: var(--sage-bg);
+  color: var(--text);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.t-btn:hover { border-color: var(--primary); color: var(--primary); }
+.t-btn.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+.t-btn.done { background: var(--green-bg); color: var(--green); border-color: var(--sage-border); }
+.t-btn.warn { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+
+.metrics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+  font-size: 12px;
+}
+.metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sage-surface);
+  border: 1px solid var(--sage-border);
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.metric-pill strong { color: var(--primary); font-variant-numeric: tabular-nums; }
+.trail-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--sage-bg);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+  max-width: 560px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.floating-show-tester {
+  position: fixed;
+  bottom: 14px;
+  right: 16px;
+  z-index: 90;
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  display: none;
+}
+.floating-show-tester.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ===== APP FRAME (1440px DESKTOP / 390px SMARTPHONE) ===== */
+.app-frame {
+  width: 1440px;
+  max-width: 100%;
+  min-height: 820px;
+  background: var(--sage-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(24, 36, 28, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.2s ease;
+}
+.app-frame.mobile {
+  width: 390px;
+  min-height: 844px;
+}
+
+/* Fixed Header */
+.header {
+  min-height: 64px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-shrink: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  background: var(--sage-pill);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-title { font-size: 15px; font-weight: 600; color: var(--primary); }
+
+.header-search {
+  width: 430px;
+  max-width: 100%;
+  height: 38px;
+  background: var(--sage-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header-search:focus-within { border-color: var(--primary); background: var(--white); }
+.header-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+.header-search button {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.profile-text { text-align: right; }
+.profile-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.profile-role { font-size: 11px; color: var(--muted); }
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile Nav Strip */
+.mobile-nav {
+  display: none;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  gap: 6px;
+  overflow-x: auto;
+}
+.m-pill {
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--sage-bg);
+  color: var(--muted);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+.m-pill.active {
+  background: var(--sage-pill);
+  color: var(--primary);
+  font-weight: 600;
+  border-color: var(--sage-border);
+}
+
+/* Layout Body & Sidebar */
+.body { display: flex; flex: 1; min-height: 0; }
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--sage-bg);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ws-card {
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 6px;
+}
+.ws-title { font-size: 13px; font-weight: 600; color: var(--primary); }
+.ws-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.nav-label { font-size: 11px; font-weight: 600; color: var(--subtle); padding: 8px 10px 2px; letter-spacing: 0.04em; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.nav-item:hover { background: rgba(216, 235, 221, 0.55); }
+.nav-item .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--subtle); flex-shrink: 0; }
+.nav-item.active { background: var(--sage-pill); color: var(--primary); font-weight: 600; }
+.nav-item.active .dot { background: var(--primary); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px;
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Main Content Stage */
+.main-outer {
+  flex: 1;
+  padding: 14px 20px 20px 8px;
+  display: flex;
+  min-width: 0;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 26px 30px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Mobile Responsive Overrides */
+.app-frame.mobile .header { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
+.app-frame.mobile .brand-title { font-size: 13px; }
+.app-frame.mobile .profile-text { display: none; }
+.app-frame.mobile .header-search { order: 3; width: 100%; }
+.app-frame.mobile .sidebar { display: none; }
+.app-frame.mobile .mobile-nav { display: flex; }
+.app-frame.mobile .main-outer { padding: 12px 10px 20px; }
+.app-frame.mobile .main { padding: 16px 14px; gap: 14px; }
+
+/* ===== SHARED COMPONENTS ===== */
+h1 { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1.3; }
+h2 { font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.35; }
+h3 { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.app-frame.mobile h1 { font-size: 20px; }
+.muted { color: var(--muted); }
+.subtle { color: var(--subtle); }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 12px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge .b-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-green .b-dot { background: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-amber .b-dot { background: var(--amber); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-red .b-dot { background: var(--red); }
+.badge-gray { background: var(--gray-tag); color: var(--muted); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+.badge-purple .b-dot { background: var(--purple); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-blue .b-dot { background: var(--blue); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.14s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: var(--white); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: var(--white); color: var(--primary); border-color: var(--sage-border); }
+.btn-secondary:hover { background: var(--sage-surface); }
+.btn-soft { background: var(--sage-pill); color: var(--primary); }
+.btn-soft:hover { background: #C8E2CF; }
+.btn-warning { background: var(--amber); color: var(--white); }
+.btn-warning:hover { background: #925700; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-full { width: 100%; }
+
+.pill-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--sage-pill);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.pill-back:hover { background: #C8E2CF; }
+
+.hero-box {
+  background: var(--sage-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* Grids & Splits */
+.split-70-30 { display: grid; grid-template-columns: 68% 1fr; gap: 22px; align-items: start; }
+.split-65-35 { display: grid; grid-template-columns: 63% 1fr; gap: 22px; align-items: start; }
+.split-75-25 { display: grid; grid-template-columns: 74% 1fr; gap: 20px; align-items: start; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+.app-frame.mobile .split-70-30,
+.app-frame.mobile .split-65-35,
+.app-frame.mobile .split-75-25 { grid-template-columns: 1fr; gap: 14px; }
+.app-frame.mobile .grid-3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.app-frame.mobile .grid-2 { grid-template-columns: 1fr; gap: 10px; }
+
+/* Banners */
+.banner-amber {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--amber);
+}
+.banner-sage {
+  background: var(--sage-surface);
+  border: 1px solid var(--sage-border);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Search Landing (Halaman 4) */
+.search-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 16px 16px;
+  gap: 18px;
+}
+.search-box-lg {
+  width: 100%;
+  max-width: 740px;
+  background: var(--sage-bg);
+  border: 1.5px solid var(--sage-border);
+  border-radius: 10px;
+  padding: 8px 8px 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+.search-box-lg:focus-within { border-color: var(--primary); background: var(--white); }
+.search-box-lg input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+.app-frame.mobile .search-box-lg { flex-direction: column; align-items: stretch; padding: 12px; }
+.chips-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+.chip {
+  background: var(--sage-surface);
+  border: 1px solid var(--sage-border);
+  color: var(--primary);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+.chip:hover { background: var(--sage-pill); }
+.chip.active { background: var(--primary); color: var(--white); border-color: var(--primary); }
+
+.cite {
+  display: inline-block;
+  background: var(--sage-pill);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin: 0 2px;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+.cite:hover { background: var(--primary); color: var(--white); }
+.hl-yellow { background: var(--hl-yellow); padding: 1px 4px; border-radius: 3px; font-weight: 500; }
+
+/* Table (Katalog Rujukan Layar 2) */
+.table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.doc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.doc-table th {
+  text-align: left;
+  background: var(--sage-surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.doc-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+.doc-table tr:last-child td { border-bottom: none; }
+.doc-table tr.legacy-row { background: var(--gray-row); color: var(--muted); }
+.app-frame.mobile .table-desktop { display: none; }
+.mobile-cards-only { display: none; flex-direction: column; gap: 10px; }
+.app-frame.mobile .mobile-cards-only { display: flex; }
+
+/* Timeline (Detail Dokumen) */
+.timeline-panel {
+  background: var(--sage-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tl-item { display: flex; gap: 12px; cursor: pointer; }
+.tl-rail { display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
+.tl-dot { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; }
+.tl-line { width: 2px; flex: 1; background: var(--sage-border); margin-top: 4px; min-height: 44px; }
+.tl-card {
+  flex: 1;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.14s ease;
+}
+.tl-card:hover { border-color: var(--primary); }
+.tl-card.active-current { border: 1.5px solid var(--primary); background: var(--white); }
+.tl-card.active-legacy { border: 1.5px solid var(--amber-border); background: var(--amber-bg); }
+
+/* Task Cards (Katalog Rujukan) */
+.task-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  font-family: inherit;
+}
+.task-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.task-card.featured { background: var(--sage-surface); border: 1.5px solid var(--primary); }
+.icon-box {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: var(--sage-pill);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.task-card.featured .icon-box { background: var(--primary); color: var(--white); }
+
+/* Modals & Toasts */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 36, 28, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 200;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  width: 100%;
+  max-width: 580px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+.modal-close {
+  border: none;
+  background: var(--sage-bg);
+  color: var(--muted);
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.form-field input, .form-field textarea, .form-field select {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--sage-bg);
+  color: var(--text);
+  outline: none;
+}
+.form-field input:focus, .form-field textarea:focus, .form-field select:focus {
+  border-color: var(--primary);
+  background: var(--white);
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #18241C;
+  color: var(--white);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 300;
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Dropdowns */
+.select-control {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ===== LOGIN SCREEN & ANIMATION ===== */
+.login-screen {
+  width: 100%;
+  min-height: calc(100vh - 40px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+}
+.login-screen.hidden { display: none; }
+.app-hidden { display: none !important; }
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px 28px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: kmFadeUp 0.35s ease;
+}
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.login-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--sage-pill);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sage-border);
+}
+.login-error {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid #F5C2C2;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-wrap input { width: 100%; padding-right: 54px; }
+.pw-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-progress-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 18px 8px;
+  animation: kmFadeUp 0.25s ease;
+}
+.login-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 3px solid var(--sage-pill);
+  border-top-color: var(--primary);
+  animation: kmSpin 0.8s linear infinite;
+}
+.login-check {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--green-bg);
+  color: var(--green);
+  border: 2px solid var(--green);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: kmPop 0.28s ease;
+}
+.login-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sage-bg);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+.login-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.app-enter { animation: kmFadeUp 0.32s ease; }
+
+.logout-btn {
+  border: 1px solid var(--border);
+  background: var(--sage-bg);
+  color: var(--muted);
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.logout-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+@keyframes kmSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes kmFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes kmPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  80% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Native Smartphone Viewport Support (real phones on GitHub Pages) */
+@media (max-width: 768px) {
+  body { padding: 8px 6px 20px; }
+  .app-frame { width: 100% !important; border-radius: 10px; }
+  .header { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
+  .brand-title { font-size: 13px; }
+  .profile-text { display: none; }
+  .header-search { order: 3; width: 100%; }
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; }
+  .main-outer { padding: 10px 8px 18px; }
+  .main { padding: 16px 12px; gap: 14px; }
+  .split-70-30, .split-65-35, .split-75-25 { grid-template-columns: 1fr; gap: 14px; }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid-2 { grid-template-columns: 1fr; gap: 10px; }
+  .table-desktop { display: none; }
+  .mobile-cards-only { display: flex; }
+  .search-box-lg { flex-direction: column; align-items: stretch; padding: 12px; }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Dummy Login Screen (shown before authentication) -->
+  <div id="login-screen" class="login-screen"></div>
+
+  <!-- Facilitator / Step Testing Control Bar -->
+  <div class="tester-bar app-hidden" id="tester-bar"></div>
+  <button class="floating-show-tester" id="btn-show-tester" onclick="KMApp.toggleTesterBar(false)">
+    Tampilkan Bar Penguji
+  </button>
+
+  <!-- Main Clickable App Frame -->
+  <div class="app-frame app-hidden" id="app-frame">
+    <!-- Fixed Header -->
+    <header class="header">
+      <div class="brand" onclick="KMApp.navigate('assistant', { mode: 'home' })">
+        <div class="logo-mark">KM</div>
+        <div class="brand-title">AI-Assisted Knowledge Management</div>
+      </div>
+
+      <form class="header-search" onsubmit="KMApp.handleHeaderSearch(event)">
+        <span style="color:var(--muted);font-size:14px;">&#9906;</span>
+        <input id="header-search-input" type="text" placeholder="Cari SOP, aturan biaya, atau tanya asisten..." />
+        <button type="submit">Cari</button>
+      </form>
+
+      <div class="profile">
+        <div class="profile-text">
+          <div class="profile-name" id="header-user-name">Febriyana Nugraha</div>
+          <div class="profile-role" id="header-user-role">Staf Operasional</div>
+        </div>
+        <div class="avatar" id="header-user-avatar">FN</div>
+        <button type="button" class="logout-btn" onclick="KMApp.logout()" title="Keluar &amp; ganti akun">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Strip -->
+    <nav class="mobile-nav" id="mobile-nav"></nav>
+
+    <!-- Main Body -->
+    <div class="body">
+      <aside class="sidebar">
+        <div class="ws-card">
+          <div class="ws-title">Pusat Pengetahuan</div>
+          <div class="ws-desc">Rujukan prosedur resmi &amp; asisten AI internal perusahaan.</div>
+        </div>
+
+        <div class="nav-label">MENU UTAMA</div>
+        <div id="sidebar-nav" style="display:flex;flex-direction:column;gap:4px;"></div>
+
+        <div class="sidebar-footer">
+          <div style="font-weight:600;color:var(--text);">Butuh bantuan cepat?</div>
+          <div>PIC Prosedur SDM: <strong>Rina</strong></div>
+          <button class="btn btn-secondary btn-sm btn-full" onclick="KMApp.openModal('pic', { context: 'Pertanyaan Umum Operasional' })">Hubungi PIC</button>
+        </div>
+      </aside>
+
+      <div class="main-outer">
+        <main class="main" id="km-main"></main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal & Toast Containers -->
+  <div id="km-modal-root"></div>
+  <div class="toast" id="km-toast"></div>
+
+  <script>
+// ===== data.js =====
+// Centralized fictional Indonesian dataset & scenario definitions
+// Namespace: window.KMData
+window.KMData = {
+  users: {
+    febriyana: {
+      username: "febriyana",
+      password: "febriyana",
+      name: "Febriyana Nugraha",
+      initials: "FN",
+      role: "Staf Operasional",
+      division: "Operasional & Layanan",
+      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+    },
+    nanang: {
+      username: "nanang",
+      password: "nanang",
+      name: "Nanang Wahyu",
+      initials: "NW",
+      role: "Staf Operasional",
+      division: "Operasional & Layanan",
+      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+    },
+    rizkyananda: {
+      username: "rizkyananda",
+      password: "rizkyananda",
+      name: "M Rizky Ananda",
+      initials: "MR",
+      role: "Staf Operasional",
+      division: "Operasional & Layanan",
+      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+    },
+    revano: {
+      username: "revano",
+      password: "revano",
+      name: "Revano Estevan",
+      initials: "RE",
+      role: "Staf Operasional",
+      division: "Operasional & Layanan",
+      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+    },
+    rizharinaldy: {
+      username: "rizharinaldy",
+      password: "rizharinaldy",
+      name: "Rizha Rinaldy",
+      initials: "RR",
+      role: "Staf Operasional",
+      division: "Operasional & Layanan",
+      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+    }
+  },
+
+  user: {
+    username: "febriyana",
+    name: "Febriyana Nugraha",
+    initials: "FN",
+    role: "Staf Operasional",
+    division: "Operasional & Layanan",
+    accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+  },
+
+  scenarios: [
+    {
+      id: "sc1",
+      code: "Skenario 1",
+      idea: "Halaman 4: Tanya Asisten AI",
+      title: "Jalur Cepat Tanya Asisten",
+      goal: "Cari batas biaya penginapan luar kota, buka SOP v3.0 yang berlaku, lalu selesaikan tugas.",
+      targetNode: "E",
+      expectedRoute: "A -> H4 -> S1 -> D1(Ya) -> J -> P1(v3.0) -> D2(Ya) -> E",
+      hint: "Ketik/klik pertanyaan SPPD -> klik [1] atau Buka dokumen -> klik Kerjakan tugas sesuai prosedur."
+    },
+    {
+      id: "sc2",
+      code: "Skenario 2",
+      idea: "Ide 2: Riwayat Versi",
+      title: "Deteksi Versi Lama & Pemulihan",
+      goal: "Buka SOP versi 1.0 (Dicabut), lihat banner peringatan, cek ringkasan perubahan, lalu kembali ke v3.0.",
+      targetNode: "E",
+      expectedRoute: "P1(v1.0) -> D2(Tidak) -> B -> P3 -> P1(v3.0) -> E",
+      hint: "Di Detail Dokumen, klik Versi 1.0 -> klik Lihat ringkasan perubahan -> klik Buka dokumen versi terbaru -> Selesai."
+    },
+    {
+      id: "sc3",
+      code: "Skenario 3",
+      idea: "Ide 8: Katalog Rujukan",
+      title: "Cari Rujukan via Katalog Tugas",
+      goal: "Buka Katalog Rujukan, pilih Pengajuan SPPD, temukan dokumen resmi di tabel, lalu buka SOP v3.0.",
+      targetNode: "E",
+      expectedRoute: "P2 -> L -> P1(v3.0) -> D2(Ya) -> E",
+      hint: "Klik Katalog Rujukan -> pilih kartu Pengajuan SPPD -> klik Buka pada SOP Perjalanan Dinas v3.0 -> Selesai."
+    },
+    {
+      id: "sc4",
+      code: "Skenario 4",
+      idea: "Ide 19: Apa yang Berubah",
+      title: "Cek Ringkasan Perubahan 1 Halaman",
+      goal: "Buka Apa yang Berubah, baca ringkasan 1 halaman SOP v3.0, bandingkan versi, lalu buka dokumen terbaru.",
+      targetNode: "E",
+      expectedRoute: "P3(Daftar) -> P3(Ringkasan) -> P1(v3.0) -> E",
+      hint: "Klik Apa yang Berubah -> Baca ringkasan SOP v3.0 -> Bandingkan versi -> Buka dokumen versi terbaru -> Selesai."
+    },
+    {
+      id: "sc5",
+      code: "Skenario 5",
+      idea: "Halaman 4: Eskalasi & Guardrail",
+      title: "Tidak Ditemukan & Hubungi PIC",
+      goal: "Tanyakan aturan yang tidak ada di dokumen resmi, cek guardrail anti-halusinasi, lalu hubungi PIC.",
+      targetNode: "PIC",
+      expectedRoute: "A -> H4 -> S1 -> D1(Tidak) -> N -> PIC",
+      hint: "Klik chip 'Aturan terbaru penarikan online' -> verifikasi pesan tidak ditemukan -> klik Hubungi PIC & kirim."
+    }
+  ],
+
+  sopVersions: {
+    "3.0": {
+      version: "3.0",
+      label: "Versi 3.0",
+      date: "12 Maret 2026",
+      status: "Berlaku",
+      badgeClass: "badge-green",
+      dotColor: "#2E7D32",
+      owner: "Divisi SDM",
+      docNumber: "SOP/HRD/014",
+      summary: "Batas biaya penginapan diperbarui",
+      pageMeta: "Versi Aktif 3.0 • Halaman 1 dari 5",
+      tujuan: "Prosedur ini menetapkan standar pengajuan, persetujuan, pelaksanaan, dan pertanggungjawaban perjalanan dinas bagi seluruh pegawai operasional maupun pegawai baru guna menjamin kelancaran tugas dan akuntabilitas biaya.",
+      ruangLingkup: "Berlaku untuk seluruh perjalanan dinas dalam kota (jarak > 60 km) dan luar kota yang dilaksanakan atas surat tugas resmi dari atasan langsung atau kepala divisi terkait.",
+      biayaTitle: "3. Batas Biaya Penginapan & Uang Harian (Diperbarui Versi 3.0)",
+      biayaItems: [
+        "Pegawai Operasional / Staf (Gol. I–II): Maksimal Rp 650.000 / malam",
+        "Supervisor & Manajer (Gol. III–IV): Maksimal Rp 950.000 / malam",
+        "Uang makan harian: Rp 200.000 / hari kerja (klaim digital melalui portal SDM)"
+      ],
+      alur: "1) Pengajuan formulir digital (Templat SPPD v2.1) minimal H-3 kerja. 2) Persetujuan Atasan Langsung & verifikasi Divisi SDM. 3) Unggah bukti transaksi maksimal H+5 hari kerja setelah perjalanan selesai.",
+      isLegacy: false
+    },
+    "2.0": {
+      version: "2.0",
+      label: "Versi 2.0",
+      date: "5 Januari 2025",
+      status: "Diubah",
+      badgeClass: "badge-amber",
+      dotColor: "#B26A00",
+      owner: "Divisi SDM",
+      docNumber: "SOP/HRD/014",
+      summary: "Alur persetujuan disederhanakan",
+      pageMeta: "Arsip Versi 2.0 • Halaman 1 dari 4",
+      tujuan: "Prosedur ini mengatur tata cara pengajuan dan pertanggungjawaban perjalanan dinas pegawai operasional dan kantor pusat.",
+      ruangLingkup: "Berlaku untuk perjalanan dinas luar kota berdasarkan surat tugas resmi kepala unit kerja.",
+      biayaTitle: "3. Batas Biaya Penginapan & Uang Harian (Ketentuan Versi 2.0)",
+      biayaItems: [
+        "Pegawai Operasional / Staf (Gol. I–II): Maksimal Rp 450.000 / malam",
+        "Supervisor & Manajer (Gol. III–IV): Maksimal Rp 700.000 / malam",
+        "Uang makan harian: Rp 175.000 / hari kerja (melampirkan kuitansi cetak ke SDM)"
+      ],
+      alur: "1) Pengajuan formulir minimal H-3 kerja. 2) Persetujuan Atasan Langsung dan Kepala Divisi. 3) Penyerahan bukti transaksi fisik maksimal H+5 hari kerja.",
+      isLegacy: true
+    },
+    "1.0": {
+      version: "1.0",
+      label: "Versi 1.0",
+      date: "20 Juni 2023",
+      status: "Dicabut",
+      badgeClass: "badge-red",
+      dotColor: "#C62828",
+      owner: "Divisi SDM",
+      docNumber: "SOP/HRD/014",
+      summary: "Dokumen awal",
+      pageMeta: "Arsip Versi 1.0 • Halaman 1 dari 4",
+      tujuan: "Prosedur awal pengaturan pengajuan dan pelaporan biaya perjalanan dinas pegawai.",
+      ruangLingkup: "Berlaku untuk seluruh perjalanan dinas luar kota dengan surat tugas tertulis.",
+      biayaTitle: "3. Batas Biaya Penginapan & Uang Harian (Ketentuan Awal Versi 1.0)",
+      biayaItems: [
+        "Pegawai Operasional / Staf (Gol. I–II): Maksimal Rp 450.000 / malam",
+        "Supervisor & Manajer (Gol. III–IV): Maksimal Rp 700.000 / malam",
+        "Uang makan harian: Rp 150.000 / hari kerja (melampirkan kuitansi asli)"
+      ],
+      alur: "1) Pengajuan formulir cetak minimal H-5 kerja. 2) Persetujuan berjenjang (Atasan Langsung, Kepala Divisi, Direktur Keuangan). 3) Laporan diserahkan maksimal H+3 kerja.",
+      isLegacy: true
+    }
+  },
+
+  catalogCategories: [
+    {
+      id: "sppd",
+      title: "Pengajuan SPPD",
+      count: 12,
+      types: ["Prosedur", "Peraturan", "Templat", "Contoh kasus"],
+      desc: "SOP perjalanan dinas, batas biaya penginapan, templat formulir, dan contoh pengajuan.",
+      featured: true,
+      icon: "plane"
+    },
+    {
+      id: "cuti",
+      title: "Cuti dan izin",
+      count: 8,
+      types: ["Prosedur", "Peraturan", "Templat"],
+      desc: "Ketentuan cuti tahunan, cuti menikah, izin sakit, dan formulir persetujuan atasan.",
+      featured: false,
+      icon: "calendar"
+    },
+    {
+      id: "nasabah",
+      title: "Layanan nasabah",
+      count: 15,
+      types: ["Prosedur", "Contoh kasus"],
+      desc: "Standar layanan operasional, alur eskalasi keluhan, dan panduan komunikasi resmi.",
+      featured: false,
+      icon: "chat"
+    },
+    {
+      id: "hukum",
+      title: "Kontrak dan hukum",
+      count: 10,
+      types: ["Peraturan", "Templat"],
+      desc: "Templat NDA, perjanjian vendor, dan prosedur peninjauan dokumen legal.",
+      featured: false,
+      icon: "doc"
+    },
+    {
+      id: "kepegawaian",
+      title: "Kepegawaian",
+      count: 14,
+      types: ["Prosedur", "Peraturan", "Templat"],
+      desc: "Panduan pegawai baru, manfaat kesehatan, dan administrasi perubahan data SDM.",
+      featured: false,
+      icon: "user"
+    },
+    {
+      id: "aturan",
+      title: "Perubahan aturan terbaru",
+      count: 6,
+      types: ["Peraturan", "Prosedur"],
+      desc: "Daftar kebijakan yang baru berlaku atau diperbarui dalam 30 hari terakhir.",
+      featured: false,
+      icon: "spark"
+    }
+  ],
+
+  sppdDocuments: [
+    { id: "sop-v3", name: "SOP Perjalanan Dinas", jenis: "Prosedur", status: "Berlaku", version: "3.0", versionLabel: "Versi 3.0", date: "12 Maret 2026", owner: "Divisi SDM", legacy: false, targetView: "detail", targetVersion: "3.0" },
+    { id: "tpl-sppd", name: "Templat SPPD", jenis: "Templat", status: "Berlaku", version: "2.1", versionLabel: "Versi 2.1", date: "5 Februari 2026", owner: "Divisi SDM", legacy: false, targetView: "modal-download" },
+    { id: "aturan-biaya", name: "Aturan Biaya Perjalanan", jenis: "Peraturan", status: "Berlaku", version: "1.4", versionLabel: "Versi 1.4", date: "20 Januari 2026", owner: "Divisi Keuangan", legacy: false, targetView: "detail", targetVersion: "3.0" },
+    { id: "contoh-sppd", name: "Contoh Pengajuan SPPD Luar Kota", jenis: "Contoh kasus", status: "Berlaku", version: "1.0", versionLabel: "Versi 1.0", date: "10 Desember 2025", owner: "Divisi SDM", legacy: false, targetView: "modal-example" },
+    { id: "sop-v1", name: "SOP Perjalanan Dinas", jenis: "Prosedur", status: "Dicabut", version: "1.0", versionLabel: "Versi 1.0", date: "20 Juni 2023", owner: "Divisi SDM", legacy: true, targetView: "detail", targetVersion: "1.0" }
+  ],
+
+  changesList: [
+    {
+      id: "chg-sop-v3",
+      title: "SOP Perjalanan Dinas",
+      taskType: "Pengajuan SPPD",
+      periodDays: 5,
+      status: "Diubah",
+      badgeClass: "badge-amber",
+      versionTransition: "Versi 2.0 menjadi Versi 3.0",
+      effectiveDate: "12 Maret 2026",
+      summary: "Batas biaya penginapan luar kota diperbarui.",
+      author: "Disusun oleh Rina, Divisi SDM, 12 Maret 2026",
+      primary: true
+    },
+    {
+      id: "chg-tpl-sppd",
+      title: "Templat SPPD",
+      taskType: "Pengajuan SPPD",
+      periodDays: 18,
+      status: "Diubah",
+      badgeClass: "badge-amber",
+      versionTransition: "Versi 2.0 menjadi Versi 2.1",
+      effectiveDate: "5 Februari 2026",
+      summary: "Kolom persetujuan atasan ditambahkan.",
+      author: "Disusun oleh Rina, Divisi SDM, 5 Februari 2026",
+      primary: false
+    },
+    {
+      id: "chg-cuti-khusus",
+      title: "Aturan Cuti Khusus",
+      taskType: "Cuti dan izin",
+      periodDays: 28,
+      status: "Dicabut",
+      badgeClass: "badge-red",
+      versionTransition: "Versi 1.0",
+      effectiveDate: "20 Januari 2026",
+      summary: "Digantikan oleh Aturan Cuti Versi 2.0.",
+      author: "Disusun oleh Divisi SDM, 20 Januari 2026",
+      primary: false
+    }
+  ],
+
+  assistantKnowledge: {
+    sppd: {
+      question: "Berapa batas biaya penginapan untuk perjalanan dinas luar kota?",
+      answerHtml: `Untuk perjalanan dinas luar kota, batas biaya penginapan ditetapkan berdasarkan golongan pegawai. Pegawai operasional dan staf (Golongan I–II) mendapatkan batas maksimal <strong>Rp 650.000 per malam</strong>, sedangkan supervisor dan manajer (Golongan III–IV) maksimal <strong>Rp 950.000 per malam</strong> <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>. Selain penginapan, pegawai berhak atas uang makan harian sebesar <strong>Rp 200.000 per hari kerja</strong> melalui klaim digital di portal SDM <button class="cite" data-action="open-doc" data-version="3.0">[2]</button>. Pastikan pengajuan dilakukan minimal H-3 kerja memakai Templat SPPD v2.1 dan kuitansi diunggah maksimal H+5 kerja <button class="cite" data-action="open-doc" data-version="3.0">[1]</button>.`,
+      sources: [
+        {
+          num: "[1]",
+          title: "SOP Perjalanan Dinas",
+          status: "Berlaku",
+          meta: "Versi 3.0 • 12 Maret 2026 • Bagian 4.2",
+          quoteHtml: `"...<span class="hl-yellow">batas biaya penginapan luar kota Gol. I–II maksimal Rp 650.000/malam dan Gol. III–IV maksimal Rp 950.000/malam</span>, diajukan minimal H-3 kerja..."`,
+          version: "3.0"
+        },
+        {
+          num: "[2]",
+          title: "Aturan Biaya Perjalanan",
+          status: "Berlaku",
+          meta: "Versi 1.4 • 20 Januari 2026 • Pasal 5",
+          quoteHtml: `"Uang makan harian perjalanan dinas luar kota sebesar Rp 200.000 per hari kerja dan diklaim secara digital melalui portal SDM."`,
+          version: "3.0"
+        }
+      ],
+      related: [
+        { label: "Templat SPPD (Versi 2.1)", action: "download-template" },
+        { label: "Contoh Pengajuan SPPD", action: "open-example" }
+      ]
+    },
+    cuti: {
+      question: "Apa syarat pengajuan cuti menikah bagi pegawai?",
+      answerHtml: `Pegawai tetap yang melangsungkan pernikahan pertama berhak atas <strong>cuti menikah selama 3 hari kerja</strong> di luar jatah cuti tahunan <button class="cite" data-action="open-catalog-sppd">[1]</button>. Pengajuan dilakukan melalui portal SDM minimal <strong>H-7 hari kerja</strong> dengan melampirkan surat undangan atau keterangan resmi <button class="cite" data-action="open-catalog-sppd">[1]</button>. Persetujuan diberikan langsung oleh atasan terkait dan tercatat otomatis oleh Divisi SDM <button class="cite" data-action="open-changes">[2]</button>.`,
+      sources: [
+        {
+          num: "[1]",
+          title: "Aturan Cuti Pegawai",
+          status: "Berlaku",
+          meta: "Versi 2.0 • 20 Januari 2026 • Bagian 3.1",
+          quoteHtml: `"...<span class="hl-yellow">cuti menikah diberikan selama 3 hari kerja di luar cuti tahunan, diajukan minimal H-7 kerja</span> melalui portal SDM..."`,
+          version: "3.0"
+        },
+        {
+          num: "[2]",
+          title: "Ringkasan Perubahan Cuti v2.0",
+          status: "Berlaku",
+          meta: "Versi 2.0 • 20 Januari 2026 • Ringkasan",
+          quoteHtml: `"Menggantikan Aturan Cuti Khusus Versi 1.0 dengan penyederhanaan persetujuan satu tingkat."`,
+          version: "3.0"
+        }
+      ],
+      related: [
+        { label: "Katalog Cuti dan Izin", action: "open-catalog" },
+        { label: "Apa yang Berubah (Cuti)", action: "open-changes" }
+      ]
+    }
+  }
+};
+
+
+// ===== views/tanya-asisten.js =====
+// Halaman 4: Tanya Asisten (Landing Page / Beranda + 4 Layar)
+// Namespace: window.KMViews.renderTanyaAsisten
+window.KMViews = window.KMViews || {};
+
+window.KMViews.renderTanyaAsisten = function (state, app) {
+  const data = window.KMData || {};
+  const user = data.user || {
+    name: "Firhan Richard",
+    accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+  };
+
+  const assistant = (state && state.assistant) ? state.assistant : {};
+  const mode = assistant.mode || "home";
+  const query = typeof assistant.query === "string" ? assistant.query : "";
+  const topic = assistant.topic && data.assistantKnowledge && data.assistantKnowledge[assistant.topic]
+    ? assistant.topic
+    : "sppd";
+  const isProtection = Boolean(assistant.protection);
+  const feedback = assistant.feedback || "";
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderQuestionBar(displayQuery, showProtectionToggle) {
+    const safeQuery = escapeHtml(displayQuery);
+    const protBtnClass = isProtection ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+    const protLabel = isProtection
+      ? "&#128274; Mode Perlindungan Dokumen: Aktif"
+      : "&#128274; Mode Perlindungan Dokumen";
+
+    return `
+      <div class="card" style="padding:14px 18px; background:var(--sage-surface); border-color:var(--sage-border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div style="min-width:0; flex:1 1 280px;">
+          <div class="text-xs muted">Pertanyaan Anda</div>
+          <div style="font-size:15px; font-weight:600; color:var(--text); margin-top:2px; word-break:break-word;">${safeQuery}</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          ${showProtectionToggle ? `
+            <button type="button" class="${protBtnClass}" aria-pressed="${isProtection ? "true" : "false"}" onclick="KMApp.toggleProtection()">
+              ${protLabel}
+            </button>
+          ` : ""}
+          <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('assistant', { mode: 'home' })">
+            Tanya lagi
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== LAYAR 1: BERANDA PENCARIAN (HOME) =====
+  if (mode === "home") {
+    return `
+      <div class="search-hero">
+        <span class="badge badge-green"><span class="b-dot"></span>Tanya Asisten</span>
+        <h1>Tanyakan prosedur atau aturan kerja Anda</h1>
+        <form class="search-box-lg" onsubmit="KMApp.handleAssistantSubmit(event)">
+          <input
+            id="assistant-query-input"
+            type="text"
+            placeholder="Contoh: berapa batas biaya penginapan perjalanan dinas?"
+            value="${escapeHtml(query)}"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Tanya</button>
+        </form>
+        <div class="chips-wrap">
+          <button type="button" class="chip" onclick="KMApp.askAssistant('Berapa batas biaya penginapan untuk perjalanan dinas luar kota?')">
+            Cara mengajukan SPPD
+          </button>
+          <button type="button" class="chip" onclick="KMApp.askAssistant('Apa syarat pengajuan cuti menikah bagi pegawai?')">
+            Syarat cuti menikah
+          </button>
+          <button type="button" class="chip" onclick="KMApp.askAssistant('Aturan terbaru penarikan online')">
+            Aturan terbaru penarikan online
+          </button>
+        </div>
+        <div class="text-xs muted" style="display:flex; align-items:center; gap:6px;">
+          <span style="color:var(--green); font-weight:700;">&#10003;</span>
+          <span>Jawaban hanya berasal dari dokumen resmi yang berlaku.</span>
+        </div>
+      </div>
+
+      <div style="margin-top:8px; padding-top:18px; border-top:1px solid var(--border-light); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="text-xs" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted);">
+            Akses Cepat 3 Fitur Prioritas
+          </div>
+          <span class="text-xs muted">Pintasan langsung ke dokumen &amp; pembaruan resmi</span>
+        </div>
+
+        <div class="grid-3">
+          <button type="button" class="task-card" onclick="KMApp.navigate('detail', { version: '3.0' })">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <div class="icon-box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>
+              <span class="badge badge-green"><span class="b-dot"></span>Ide 2</span>
+            </div>
+            <div>
+              <h3>Riwayat Versi</h3>
+              <p class="text-xs muted" style="margin-top:4px;">SOP Perjalanan Dinas v3.0 &amp; penelusuran versi arsip.</p>
+            </div>
+            <div class="text-xs" style="font-weight:600; color:var(--primary);">Buka SOP v3.0 &rarr;</div>
+          </button>
+
+          <button type="button" class="task-card" onclick="KMApp.navigate('catalog', { sub: 'home' })">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <div class="icon-box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+              <span class="badge badge-blue"><span class="b-dot"></span>Ide 8</span>
+            </div>
+            <div>
+              <h3>Katalog Rujukan</h3>
+              <p class="text-xs muted" style="margin-top:4px;">6 kategori tugas kerja lengkap dengan templat &amp; contoh.</p>
+            </div>
+            <div class="text-xs" style="font-weight:600; color:var(--primary);">Lihat 6 kategori tugas &rarr;</div>
+          </button>
+
+          <button type="button" class="task-card" onclick="KMApp.navigate('changes', { sub: 'list' })">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <div class="icon-box" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
+              <span class="badge badge-amber"><span class="b-dot"></span>Ide 19</span>
+            </div>
+            <div>
+              <h3>Apa yang Berubah</h3>
+              <p class="text-xs muted" style="margin-top:4px;">3 pembaruan terbaru &amp; ringkasan perubahan 1 halaman.</p>
+            </div>
+            <div class="text-xs" style="font-weight:600; color:var(--primary);">Cek 3 pembaruan &rarr;</div>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== LAYAR 3: JAWABAN TIDAK DITEMUKAN =====
+  if (mode === "notfound") {
+    const shownQuery = query.trim() || "Aturan terbaru penarikan online";
+    const modalContextExpr = escapeHtml(JSON.stringify(shownQuery));
+
+    return `
+      ${renderQuestionBar(shownQuery, false)}
+
+      <div class="card" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="banner-amber">
+          <div style="font-weight:600;">&#9888; Kami tidak menemukan dokumen resmi yang menjawab pertanyaan ini.</div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <h3>Dokumen yang mungkin relevan</h3>
+            <button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate('catalog', { sub: 'home' })">
+              Buka Katalog Rujukan
+            </button>
+          </div>
+
+          <div style="border:1px solid var(--border); border-radius:8px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-weight:600;">SOP Perjalanan Dinas</div>
+              <div class="text-xs muted">Versi 3.0 &bull; 12 Maret 2026 &bull; Divisi SDM</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge badge-green"><span class="b-dot"></span>Berlaku</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">Buka</button>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border); border-radius:8px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-weight:600;">Aturan Biaya Perjalanan</div>
+              <div class="text-xs muted">Versi 1.4 &bull; 20 Januari 2026 &bull; Divisi Keuangan</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge badge-green"><span class="b-dot"></span>Berlaku</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">Buka</button>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--border); border-radius:8px; padding:12px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="font-weight:600;">Panduan Klaim Biaya Operasional</div>
+              <div class="text-xs muted">Versi 2.0 &bull; 14 Februari 2026 &bull; Divisi Keuangan</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge badge-amber"><span class="b-dot"></span>Diubah</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { version: '2.0' })">Buka</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-box" style="padding:14px 16px; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="font-weight:600; color:var(--text);">Butuh konfirmasi langsung?</div>
+            <div class="text-xs muted" style="margin-top:2px;">PIC: Rina, Divisi SDM</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="KMApp.openModal('pic', { context: ${modalContextExpr} })">
+            Hubungi PIC
+          </button>
+        </div>
+
+        <div class="text-xs muted" style="display:flex; align-items:center; gap:6px;">
+          <span>&#128274;</span>
+          <span>Asisten tidak menjawab tanpa sumber resmi.</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== LAYAR 2 (JAWABAN + REFERENSI) & LAYAR 4 (PERLINDUNGAN DOKUMEN) =====
+  const knowledge = (data.assistantKnowledge && data.assistantKnowledge[topic]) || {
+    question: "Berapa batas biaya penginapan untuk perjalanan dinas luar kota?",
+    answerHtml: "",
+    sources: [],
+    related: []
+  };
+
+  const shownQuery = query.trim() || knowledge.question;
+
+  const protectionBannersHtml = isProtection
+    ? `
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="banner-sage">
+          <span>&#10003;</span>
+          <span>Jawaban hanya memakai dokumen berstatus Berlaku.</span>
+        </div>
+        <div class="banner-sage">
+          <span>&#128274;</span>
+          <span>Anda hanya melihat dokumen sesuai hak akses Anda (${escapeHtml(user.name)}: ${escapeHtml(user.accessLevel)}).</span>
+        </div>
+      </div>
+    `
+    : "";
+
+  const sourcesHtml = (knowledge.sources || []).map(function (src) {
+    const targetVer = escapeHtml(src.version || "3.0");
+    return `
+      <div class="card" style="padding:14px; display:flex; flex-direction:column; gap:8px; box-shadow:none;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+          <span style="font-weight:600; color:var(--text);">${escapeHtml(src.num)} ${escapeHtml(src.title)}</span>
+          <span class="badge badge-green"><span class="b-dot"></span>${escapeHtml(src.status || "Berlaku")}</span>
+        </div>
+        <div class="text-xs muted">${escapeHtml(src.meta)}</div>
+        <div style="background:var(--sage-bg); border-left:3px solid var(--primary); border-radius:4px; padding:8px 10px; font-size:12px; color:var(--text); line-height:1.5;">
+          ${src.quoteHtml}
+        </div>
+        <div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('detail', { version: '${targetVer}' })">
+            Buka dokumen
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const excludedLegacyCardHtml = isProtection
+    ? `
+      <div
+        role="button"
+        tabindex="0"
+        onclick="KMApp.navigate('detail', { version: '1.0' })"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();KMApp.navigate('detail',{version:'1.0'});}"
+        style="background:var(--gray-row); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:8px; cursor:pointer;"
+        title="Buka arsip Versi 1.0 untuk melihat status Dicabut"
+      >
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+          <span style="font-weight:600; color:var(--muted);">SOP Perjalanan Dinas</span>
+          <span class="badge badge-red"><span class="b-dot"></span>Dicabut</span>
+        </div>
+        <div class="text-xs muted">Versi 1.0 &bull; 20 Juni 2023 &bull; Divisi SDM</div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+          <span class="badge badge-gray">Versi lama, tidak dipakai untuk menjawab</span>
+          <span class="text-xs" style="color:var(--primary); font-weight:600;">Cek versi 1.0 &rarr;</span>
+        </div>
+      </div>
+    `
+    : "";
+
+  const relatedItems = (knowledge.related && knowledge.related.length)
+    ? knowledge.related
+    : [
+        { label: "Templat SPPD (Versi 2.1)", action: "download-template" },
+        { label: "Contoh Pengajuan SPPD", action: "open-example" }
+      ];
+
+  const relatedHtml = relatedItems.map(function (item) {
+    let onclickAttr = "KMApp.openModal('example')";
+    if (item.action === "download-template") {
+      onclickAttr = "KMApp.openModal('download', { title: 'Templat SPPD (Versi 2.1)' })";
+    } else if (item.action === "open-example") {
+      onclickAttr = "KMApp.openModal('example')";
+    } else if (item.action === "open-catalog") {
+      onclickAttr = "KMApp.navigate('catalog', { sub: 'home' })";
+    } else if (item.action === "open-changes") {
+      onclickAttr = "KMApp.navigate('changes', { sub: 'list' })";
+    }
+
+    return `
+      <button
+        type="button"
+        onclick="${onclickAttr}"
+        style="width:100%; background:var(--sage-bg); border:1px solid var(--border-light); border-radius:8px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:inherit; font-size:13px; font-weight:500; color:var(--text); cursor:pointer; text-align:left;"
+      >
+        <span>${escapeHtml(item.label)}</span>
+        <span style="color:var(--primary); font-weight:600;">&rarr;</span>
+      </button>
+    `;
+  }).join("");
+
+  const yaBtnClass = feedback === "Ya" ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
+  const tidakBtnClass = feedback === "Tidak" ? "btn btn-warning btn-sm" : "btn btn-secondary btn-sm";
+
+  return `
+    ${renderQuestionBar(shownQuery, true)}
+
+    <div class="split-65-35">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        ${protectionBannersHtml}
+
+        <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <span class="badge badge-green"><span class="b-dot"></span>Dijawab dari dokumen resmi</span>
+          </div>
+
+          <p style="font-size:14px; line-height:1.65; color:var(--text);">
+            ${knowledge.answerHtml}
+          </p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">
+              Buka Detail Dokumen
+            </button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate('catalog', { sub: 'home' })">
+              Lihat Katalog Rujukan
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('changes', { sub: 'list' })">
+              Lihat Apa yang Berubah
+            </button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--border-light);">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="text-sm muted">Apakah jawaban ini sesuai?</span>
+              <button type="button" class="${yaBtnClass}" onclick="KMApp.recordFeedback('Ya')">Ya</button>
+              <button type="button" class="${tidakBtnClass}" onclick="KMApp.recordFeedback('Tidak')">Tidak</button>
+            </div>
+            <button
+              type="button"
+              onclick="KMApp.openModal('report')"
+              style="background:none; border:none; padding:0; font-family:inherit; font-size:12px; font-weight:600; color:var(--primary); text-decoration:underline; cursor:pointer;"
+            >
+              Laporkan jawaban keliru
+            </button>
+          </div>
+
+          <div class="text-xs muted">Periksa dokumen sumber sebelum bertindak.</div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card" style="background:var(--sage-bg); padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <h3>Sumber</h3>
+          ${sourcesHtml}
+          ${excludedLegacyCardHtml}
+        </div>
+
+        <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:10px;">
+          <h3 style="font-size:14px;">Dokumen terkait</h3>
+          ${relatedHtml}
+        </div>
+      </div>
+    </div>
+  `;
+};
+
+
+// ===== views/detail-dokumen.js =====
+// Halaman 1: Detail Dokumen & Riwayat Versi (Ide 2)
+// Namespace: window.KMViews.renderDetailDokumen
+
+window.KMViews = window.KMViews || {};
+
+window.KMViews.focusTimeline = function () {
+  var panel = document.getElementById('km-version-timeline');
+  if (!panel) return;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  panel.style.outline = '2px solid var(--primary)';
+  panel.style.outlineOffset = '3px';
+  setTimeout(function () {
+    panel.style.outline = '';
+    panel.style.outlineOffset = '';
+  }, 1400);
+};
+
+window.KMViews.renderDetailDokumen = function (state, app) {
+  var versionKey = (state && state.detail && state.detail.version) || '3.0';
+  var doc = KMData.sopVersions[versionKey] || KMData.sopVersions['3.0'];
+  var versions = ['3.0', '2.0', '1.0'];
+
+  var legacyBannerHtml = '';
+  if (doc.isLegacy) {
+    legacyBannerHtml = `
+      <div class="banner-amber" role="alert">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <div style="font-weight:700; font-size:14px;">
+            &#9888;&#65039; Anda membuka versi lama. Gunakan Versi 3.0 yang berlaku.
+          </div>
+          <div class="text-xs" style="color:var(--amber);">
+            Dokumen yang sedang dibuka adalah ${doc.label} (${doc.status}, ${doc.date}) dan tidak lagi menjadi acuan utama.
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">
+            Buka versi terbaru
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('changes', { sub: 'summary' })">
+            Lihat ringkasan perubahan
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  var comparisonBoxHtml = !doc.isLegacy
+    ? `
+      <div style="background:var(--sage-surface); border:1px solid var(--sage-border); border-left:4px solid var(--primary); border-radius:8px; padding:12px 14px; margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; font-weight:700; color:var(--primary);">
+            Sorotan Perubahan (Versi 3.0 vs Versi 1.0)
+          </span>
+          <span class="badge badge-green">Tarif Terbaru Berlaku</span>
+        </div>
+        <div class="text-xs" style="color:var(--text); display:flex; flex-direction:column; gap:4px;">
+          <div>• Penginapan Staf (Gol. I–II): <span class="hl-yellow">Rp 650.000/malam</span> <span class="muted">(sebelumnya Rp 450.000 pada v1.0)</span></div>
+          <div>• Penginapan Supervisor &amp; Manajer (Gol. III–IV): <span class="hl-yellow">Rp 950.000/malam</span> <span class="muted">(sebelumnya Rp 700.000 pada v1.0)</span></div>
+          <div>• Uang makan harian: <span class="hl-yellow">Rp 200.000/hari kerja</span> via klaim digital <span class="muted">(sebelumnya Rp 150.000 kuitansi cetak pada v1.0)</span></div>
+        </div>
+      </div>
+    `
+    : `
+      <div style="background:var(--amber-bg); border:1px solid var(--amber-border); border-left:4px solid var(--amber); border-radius:8px; padding:12px 14px; margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; font-weight:700; color:var(--amber);">
+            Perbandingan dengan Versi 3.0 (Berlaku)
+          </span>
+          <span class="badge badge-amber">Ketentuan Lama</span>
+        </div>
+        <div class="text-xs" style="color:var(--amber); display:flex; flex-direction:column; gap:4px;">
+          <div>• Pada ${doc.label}, batas penginapan Gol. I–II masih Rp 450.000 dan Gol. III–IV Rp 700.000 (diperbarui menjadi <strong>Rp 650.000</strong> &amp; <strong>Rp 950.000</strong> di Versi 3.0).</div>
+          <div>• Uang makan harian pada ${doc.label} lebih rendah dan belum memakai alur klaim digital portal SDM Versi 3.0 (<strong>Rp 200.000/hari kerja</strong>).</div>
+        </div>
+      </div>
+    `;
+
+  var previewFooterCtaHtml = !doc.isLegacy
+    ? `
+      <div style="background:var(--green-bg); border:1px solid var(--sage-border); border-radius:10px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:6px;">
+        <div style="display:flex; flex-direction:column; gap:2px; max-width:460px;">
+          <div style="font-size:14px; font-weight:700; color:var(--primary);">
+            Siap memproses pengajuan perjalanan dinas?
+          </div>
+          <div class="text-xs muted">
+            Pastikan Anda mengikuti batas biaya dan alur pengajuan pada SOP Perjalanan Dinas Versi 3.0.
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-primary" onclick="KMApp.completeTask('E', 'Selesai mengerjakan tugas sesuai SOP Perjalanan Dinas Versi 3.0')">
+            Kerjakan tugas sesuai prosedur (Tandai Selesai)
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="KMApp.navigate('changes', { sub: 'summary' })">
+            Lihat ringkasan perubahan v3.0
+          </button>
+        </div>
+      </div>
+    `
+    : `
+      <div style="background:var(--gray-row); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:6px;">
+        <div class="text-xs muted" style="max-width:460px;">
+          Versi arsip tidak dapat dijadikan dasar penyelesaian tugas. Beralihlah ke Versi 3.0 untuk melanjutkan prosedur resmi.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="KMApp.navigate('detail', { version: '3.0' })">
+            Buka versi terbaru
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('changes', { sub: 'summary' })">
+            Lihat ringkasan perubahan v3.0
+          </button>
+        </div>
+      </div>
+    `;
+
+  var timelineItemsHtml = versions
+    .map(function (vKey, idx) {
+      var v = KMData.sopVersions[vKey];
+      var isActive = v.version === doc.version;
+      var isLast = idx === versions.length - 1;
+      var activeCardClass = isActive ? (v.isLegacy ? 'active-legacy' : 'active-current') : '';
+      var openTagHtml = isActive
+        ? `<span style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:${v.isLegacy ? 'var(--amber)' : 'var(--primary)'}; color:var(--white);">Sedang dibuka</span>`
+        : '';
+
+      return `
+        <div class="tl-item" onclick="KMApp.navigate('detail', { version: '${v.version}' })" role="button" tabindex="0">
+          <div class="tl-rail">
+            <span class="tl-dot" style="background:${v.dotColor};"></span>
+            ${isLast ? '' : '<span class="tl-line"></span>'}
+          </div>
+          <div class="tl-card ${activeCardClass}">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+              <strong style="font-size:13px; color:var(--text);">${v.label}</strong>
+              <span class="badge ${v.badgeClass}"><span class="b-dot"></span>${v.status}</span>
+            </div>
+            <div class="text-xs subtle">${v.date}</div>
+            <div class="text-xs" style="color:var(--text); margin-top:2px;">${v.summary}</div>
+            ${openTagHtml ? `<div style="margin-top:4px;">${openTagHtml}</div>` : ''}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+      <button type="button" class="pill-back" onclick="KMApp.navigate('catalog', { sub: 'sppd' })">
+        &larr; Kembali ke Katalog Rujukan
+      </button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="KMViews.focusTimeline()">
+          Lihat riwayat versi
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="KMApp.openModal('download', { title: 'SOP Perjalanan Dinas (${doc.label})' })">
+          Unduh dokumen
+        </button>
+      </div>
+    </div>
+
+    ${legacyBannerHtml}
+
+    <div class="split-70-30">
+      <div style="display:flex; flex-direction:column; gap:16px; min-width:0;">
+        <div class="hero-box">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="badge badge-gray" style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">${doc.docNumber}</span>
+            <span class="badge ${doc.badgeClass}"><span class="b-dot"></span>${doc.status}</span>
+          </div>
+          <h1>SOP Perjalanan Dinas</h1>
+          <div class="text-sm muted">
+            ${doc.label} &bull; Terakhir diperbarui ${doc.date} &bull; Pemilik: ${doc.owner}
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-light);">
+            <div>
+              <div style="font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--primary);">
+                PT Nusantara Karya Mandiri
+              </div>
+              <div class="text-xs muted">Dokumen Standar Operasional Internal &bull; ${doc.docNumber}</div>
+            </div>
+            <div class="text-xs subtle" style="font-weight:500;">${doc.pageMeta}</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <h3>1. Tujuan</h3>
+            <p class="text-sm" style="color:var(--text);">${doc.tujuan}</p>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <h3>2. Ruang Lingkup</h3>
+            <p class="text-sm" style="color:var(--text);">${doc.ruangLingkup}</p>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <h3>${doc.biayaTitle}</h3>
+            <ul style="padding-left:18px; display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--text);">
+              ${doc.biayaItems.map(function (item) {
+                return `<li>${item}</li>`;
+              }).join('')}
+            </ul>
+            ${comparisonBoxHtml}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <h3>4. Alur Pengajuan &amp; Pertanggungjawaban</h3>
+            <p class="text-sm" style="color:var(--text);">${doc.alur}</p>
+          </div>
+
+          ${previewFooterCtaHtml}
+        </div>
+      </div>
+
+      <aside id="km-version-timeline" class="timeline-panel" aria-label="Riwayat Versi">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h2>Riwayat Versi</h2>
+          <span class="badge badge-gray">${versions.length} versi</span>
+        </div>
+        <p class="text-xs muted">Pilih versi di bawah ini untuk meninjau isi dokumen pada tanggal berlakunya.</p>
+        <div style="display:flex; flex-direction:column; gap:0;">
+          ${timelineItemsHtml}
+        </div>
+      </aside>
+    </div>
+  `;
+};
+
+
+// ===== views/apa-yang-berubah.js =====
+// Halaman 3: Apa yang Berubah (Ide 19)
+// Namespace: window.KMViews.renderApaYangBerubah
+
+window.KMViews = window.KMViews || {};
+
+window.KMViews.renderApaYangBerubah = function (state, app) {
+  var changesState = (state && state.changes) || {};
+  var sub = changesState.sub || 'list';
+
+  if (sub === 'summary') {
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <button type="button" class="pill-back" onclick="KMApp.navigate('changes', { sub: 'list' })">
+          &larr; Kembali ke Apa yang Berubah
+        </button>
+        <span class="text-xs subtle">Ringkasan Satu Halaman</span>
+      </div>
+
+      <div class="card" style="max-width:780px; width:100%; margin:0 auto; padding:28px 32px; display:flex; flex-direction:column; gap:20px;">
+        <div style="display:flex; flex-direction:column; gap:10px; padding-bottom:16px; border-bottom:1px solid var(--border-light);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <span class="badge badge-amber"><span class="b-dot"></span>Diubah</span>
+            <span class="text-xs muted">Disusun oleh Rina, Divisi SDM, 12 Maret 2026</span>
+          </div>
+          <h1>SOP Perjalanan Dinas, Versi 3.0</h1>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <h3>1. Apa yang berubah</h3>
+          <ul style="padding-left:20px; display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--text);">
+            <li>Batas biaya penginapan luar kota dinaikkan: Staf (Gol. I–II) menjadi <strong>Rp 650.000/malam</strong> dan Supervisor &amp; Manajer (Gol. III–IV) menjadi <strong>Rp 950.000/malam</strong>.</li>
+            <li>Uang makan harian diperbarui menjadi <strong>Rp 200.000/hari kerja</strong> dan kini diklaim secara digital melalui portal SDM.</li>
+            <li>Pengajuan wajib memakai <strong>Templat SPPD v2.1</strong> minimal H-3 kerja dengan unggah bukti transaksi paling lambat H+5 hari kerja.</li>
+          </ul>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <h3>2. Siapa yang terdampak</h3>
+          <p class="text-sm" style="color:var(--text);">Semua pegawai yang melakukan perjalanan dinas luar kota.</p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <h3>3. Mulai berlaku</h3>
+          <p class="text-sm" style="color:var(--text);">12 Maret 2026</p>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <h3>4. Yang perlu Anda lakukan</h3>
+          <ol style="padding-left:20px; display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--text);">
+            <li>Gunakan <strong>Templat SPPD (Versi 2.1)</strong> saat mengajukan perjalanan dinas minimal H-3 kerja melalui portal SDM.</li>
+            <li>Sesuaikan rencana biaya penginapan serta uang makan harian dengan tarif Versi 3.0 dan unggah bukti transaksi maksimal H+5 hari kerja.</li>
+          </ol>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <h3>5. Sumber resmi</h3>
+          <div>
+            <button
+              type="button"
+              onclick="KMApp.navigate('detail', { version: '3.0' })"
+              style="background:var(--sage-surface); border:1px solid var(--sage-border); border-radius:8px; padding:10px 14px; color:var(--primary); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; text-align:left; display:inline-flex; align-items:center; gap:8px;"
+            >
+              <span>SOP Perjalanan Dinas (SOP/HRD/014, Versi 3.0, Divisi SDM)</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border-light);">
+          <button type="button" class="btn btn-primary" onclick="KMApp.navigate('detail', { version: '3.0' })">
+            Buka dokumen versi terbaru
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="KMApp.openModal('compare')">
+            Bandingkan dengan versi sebelumnya
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  var taskFilter = changesState.taskFilter || 'Semua';
+  var periodRaw = changesState.periodFilter || '90';
+  var periodMax = parseInt(String(periodRaw), 10) || 90;
+
+  var allChanges = KMData.changesList || [];
+  var filtered = allChanges.filter(function (item) {
+    var matchTask = taskFilter === 'Semua' || item.taskType === taskFilter;
+    var matchPeriod = (item.periodDays || 0) <= periodMax;
+    return matchTask && matchPeriod;
+  });
+
+  var cardsHtml = '';
+  if (filtered.length === 0) {
+    cardsHtml = `
+      <div class="card" style="text-align:center; padding:32px 20px; display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <h3>Tidak ada pembaruan pada filter ini</h3>
+        <p class="text-sm muted" style="max-width:440px;">
+          Tidak ditemukan perubahan dokumen untuk jenis tugas <strong>${taskFilter}</strong> dalam rentang <strong>${periodMax} hari</strong> terakhir.
+        </p>
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          onclick="KMApp.setChangesFilter('taskFilter', 'Semua'); KMApp.setChangesFilter('periodFilter', '90');"
+        >
+          Atur ulang filter
+        </button>
+      </div>
+    `;
+  } else {
+    cardsHtml = filtered
+      .map(function (item) {
+        return `
+          <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+            <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:240px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <h3 style="font-size:16px;">${item.title}</h3>
+                <span class="badge ${item.badgeClass}"><span class="b-dot"></span>${item.status}</span>
+                <span class="badge badge-gray">${item.taskType}</span>
+              </div>
+              <div class="text-xs muted">
+                ${item.versionTransition} &bull; Berlaku ${item.effectiveDate}
+              </div>
+              <p class="text-sm" style="color:var(--text);">${item.summary}</p>
+            </div>
+            <div style="display:flex; align-items:center; flex-shrink:0;">
+              <button
+                type="button"
+                class="btn ${item.primary ? 'btn-primary' : 'btn-soft'} btn-sm"
+                onclick="KMApp.navigate('changes', { sub: 'summary' })"
+              >
+                Baca ringkasan
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  return `
+    <div class="hero-box">
+      <h1>Apa yang Berubah</h1>
+      <p class="text-sm muted">Ringkasan perubahan dokumen dan aturan dalam 30 hari terakhir.</p>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; background:var(--sage-bg); border:1px solid var(--border); border-radius:10px; padding:12px 16px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+        <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--muted);">
+          <span>Jenis tugas</span>
+          <select class="select-control" onchange="KMApp.setChangesFilter('taskFilter', this.value)">
+            <option value="Semua" ${taskFilter === 'Semua' ? 'selected' : ''}>Semua</option>
+            <option value="Pengajuan SPPD" ${taskFilter === 'Pengajuan SPPD' ? 'selected' : ''}>Pengajuan SPPD</option>
+            <option value="Cuti dan izin" ${taskFilter === 'Cuti dan izin' ? 'selected' : ''}>Cuti dan izin</option>
+            <option value="Kepegawaian" ${taskFilter === 'Kepegawaian' ? 'selected' : ''}>Kepegawaian</option>
+          </select>
+        </label>
+
+        <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--muted);">
+          <span>Periode</span>
+          <select class="select-control" onchange="KMApp.setChangesFilter('periodFilter', this.value)">
+            <option value="7" ${periodMax === 7 ? 'selected' : ''}>7 hari</option>
+            <option value="30" ${periodMax === 30 ? 'selected' : ''}>30 hari</option>
+            <option value="90" ${periodMax === 90 ? 'selected' : ''}>90 hari</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="text-xs muted">
+        Menampilkan <strong>${filtered.length}</strong> dari ${allChanges.length} pembaruan
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      ${cardsHtml}
+    </div>
+  `;
+};
+
+
+// ===== views/katalog-rujukan.js =====
+// Halaman 2: Katalog Rujukan (Ide 8 — Task-based Knowledge Catalog)
+// Namespace: window.KMViews.renderKatalogRujukan
+(function () {
+  window.KMViews = window.KMViews || {};
+
+  var ICONS = {
+    plane: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+    calendar: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
+    chat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>',
+    doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>',
+    user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    spark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>'
+  };
+
+  var FILTERS = ["Semua", "Prosedur", "Peraturan", "Templat", "Contoh kasus"];
+
+  function getStatusBadge(status) {
+    if (status === "Berlaku") {
+      return '<span class="badge badge-green"><span class="b-dot"></span>Berlaku</span>';
+    }
+    if (status === "Diubah") {
+      return '<span class="badge badge-amber"><span class="b-dot"></span>Diubah</span>';
+    }
+    return '<span class="badge badge-red"><span class="b-dot"></span>Dicabut</span>';
+  }
+
+  function getDocActionAttr(doc) {
+    if (doc.targetView === "modal-download") {
+      return "KMApp.openModal('download', { title: 'Templat SPPD (Versi 2.1)' })";
+    }
+    if (doc.targetView === "modal-example") {
+      return "KMApp.openModal('example')";
+    }
+    var ver = doc.targetVersion || doc.version || "3.0";
+    return "KMApp.navigate('detail', { version: '" + ver + "' })";
+  }
+
+  function renderHome(state) {
+    var activeFilter = (state.catalog && state.catalog.filter) || "Semua";
+    var categories = (window.KMData && window.KMData.catalogCategories) || [];
+    var filtered = activeFilter === "Semua"
+      ? categories
+      : categories.filter(function (cat) {
+          return Array.isArray(cat.types) && cat.types.indexOf(activeFilter) !== -1;
+        });
+
+    var filterChipsHtml = FILTERS.map(function (f) {
+      var cls = f === activeFilter ? "chip active" : "chip";
+      return '<button type="button" class="' + cls + '" onclick="KMApp.setCatalogFilter(\'' + f + '\')">' + f + '</button>';
+    }).join("");
+
+    var cardsHtml = filtered.map(function (cat) {
+      var iconSvg = ICONS[cat.icon] || ICONS.doc;
+      var cardCls = cat.featured ? "task-card featured" : "task-card";
+      var countBadgeCls = cat.featured ? "badge badge-green" : "badge badge-gray";
+      var clickAttr = cat.id === "sppd"
+        ? "KMApp.navigate('catalog', { sub: 'sppd' })"
+        : "if(KMApp.showToast){KMApp.showToast('Menampilkan contoh daftar rujukan pada topik Pengajuan SPPD.');}else if(KMApp.toast){KMApp.toast('Menampilkan contoh daftar rujukan pada topik Pengajuan SPPD.');}KMApp.navigate('catalog', { sub: 'sppd' });";
+
+      return '' +
+        '<button type="button" class="' + cardCls + '" onclick="' + clickAttr + '">' +
+          '<div style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<div class="icon-box">' + iconSvg + '</div>' +
+              '<span class="' + countBadgeCls + '">' + cat.count + ' dokumen</span>' +
+            '</div>' +
+            '<div>' +
+              '<h3 style="margin-bottom:4px;">' + cat.title + '</h3>' +
+              '<p class="text-sm muted">' + cat.desc + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="text-sm" style="font-weight:600;color:var(--primary);display:flex;align-items:center;gap:4px;">' +
+            'Lihat daftar rujukan &rarr;' +
+          '</div>' +
+        '</button>';
+    }).join("");
+
+    return '' +
+      '<div class="hero-box">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span class="badge badge-green"><span class="b-dot"></span>Katalog Tugas</span>' +
+        '</div>' +
+        '<h1>Katalog Rujukan</h1>' +
+        '<p class="muted">Pilih jenis tugas Anda untuk melihat dokumen resmi yang terkait.</p>' +
+      '</div>' +
+      '<div class="chips-wrap" style="justify-content:flex-start;max-width:none;">' +
+        filterChipsHtml +
+      '</div>' +
+      '<div class="grid-3">' +
+        cardsHtml +
+      '</div>';
+  }
+
+  function renderSppdList() {
+    var docs = (window.KMData && window.KMData.sppdDocuments) || [];
+
+    var desktopRowsHtml = docs.map(function (doc) {
+      var rowCls = doc.legacy ? ' class="legacy-row"' : "";
+      var legacyTag = doc.legacy
+        ? ' <span class="badge badge-gray" style="margin-left:6px;">Versi lama</span>'
+        : "";
+      var actionJs = getDocActionAttr(doc);
+
+      return '' +
+        '<tr' + rowCls + '>' +
+          '<td>' +
+            '<div style="font-weight:600;color:' + (doc.legacy ? 'var(--muted)' : 'var(--text)') + ';">' +
+              doc.name + legacyTag +
+            '</div>' +
+          '</td>' +
+          '<td><span class="badge badge-gray">' + doc.jenis + '</span></td>' +
+          '<td>' + getStatusBadge(doc.status) + '</td>' +
+          '<td style="font-weight:500;">' + doc.versionLabel + '</td>' +
+          '<td class="muted">' + doc.date + '</td>' +
+          '<td class="muted">' + doc.owner + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn ' + (doc.legacy ? 'btn-secondary' : 'btn-soft') + ' btn-sm" onclick="' + actionJs + '">Buka</button>' +
+          '</td>' +
+        '</tr>';
+    }).join("");
+
+    var mobileCardsHtml = docs.map(function (doc) {
+      var cardStyle = doc.legacy
+        ? ' style="background:var(--gray-row);color:var(--muted);padding:14px;display:flex;flex-direction:column;gap:10px;"'
+        : ' style="padding:14px;display:flex;flex-direction:column;gap:10px;"';
+      var legacyTag = doc.legacy
+        ? '<span class="badge badge-gray">Versi lama</span>'
+        : "";
+      var actionJs = getDocActionAttr(doc);
+
+      return '' +
+        '<div class="card"' + cardStyle + '>' +
+          '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+            '<div style="font-weight:600;color:' + (doc.legacy ? 'var(--muted)' : 'var(--text)') + ';">' + doc.name + '</div>' +
+            getStatusBadge(doc.status) +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<span class="badge badge-gray">' + doc.jenis + '</span>' +
+            legacyTag +
+          '</div>' +
+          '<div class="text-xs muted">' + doc.versionLabel + ' &bull; ' + doc.date + ' &bull; ' + doc.owner + '</div>' +
+          '<div>' +
+            '<button type="button" class="btn ' + (doc.legacy ? 'btn-secondary' : 'btn-soft') + ' btn-sm btn-full" onclick="' + actionJs + '">Buka</button>' +
+          '</div>' +
+        '</div>';
+    }).join("");
+
+    return '' +
+      '<div>' +
+        '<button type="button" class="pill-back" onclick="KMApp.navigate(\'catalog\', { sub: \'home\' })">' +
+          '&larr; Katalog Rujukan &gt; Pengajuan SPPD' +
+        '</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:4px;">' +
+        '<h1>Pengajuan SPPD</h1>' +
+        '<p class="muted">Daftar rujukan resmi berisi prosedur, peraturan biaya, templat formulir, dan contoh pengajuan perjalanan dinas.</p>' +
+      '</div>' +
+      '<div class="split-75-25">' +
+        '<div>' +
+          '<div class="table-wrap table-desktop">' +
+            '<table class="doc-table">' +
+              '<thead>' +
+                '<tr>' +
+                  '<th>Nama dokumen</th>' +
+                  '<th>Jenis</th>' +
+                  '<th>Status</th>' +
+                  '<th>Versi</th>' +
+                  '<th>Terakhir diperbarui</th>' +
+                  '<th>Pemilik</th>' +
+                  '<th>Aksi</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' +
+                desktopRowsHtml +
+              '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<div class="mobile-cards-only">' +
+            mobileCardsHtml +
+          '</div>' +
+        '</div>' +
+        '<aside class="card" style="background:var(--sage-surface);border-color:var(--sage-border);display:flex;flex-direction:column;gap:14px;padding:18px;">' +
+          '<div>' +
+            '<h3 style="margin-bottom:4px;">Masih ragu?</h3>' +
+            '<p class="text-xs muted">Hubungi penanggung jawab dokumen SDM jika ada kondisi perjalanan dinas khusus.</p>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border-light);border-radius:8px;padding:10px 12px;">' +
+            '<div class="avatar" style="flex-shrink:0;">RN</div>' +
+            '<div>' +
+              '<div style="font-weight:600;font-size:13px;">Rina, Divisi SDM</div>' +
+              '<div class="text-xs muted">PIC Prosedur SPPD</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;">' +
+            '<button type="button" class="btn btn-primary btn-full" onclick="KMApp.openModal(\'pic\', { context: \'Pengajuan SPPD\' })">Hubungi PIC</button>' +
+            '<button type="button" class="btn btn-secondary btn-full" onclick="KMApp.openModal(\'faq\')">Lihat FAQ terkait</button>' +
+          '</div>' +
+        '</aside>' +
+      '</div>';
+  }
+
+  window.KMViews.renderKatalogRujukan = function (state, app) {
+    var sub = (state && state.catalog && state.catalog.sub) || "home";
+    if (sub === "sppd") {
+      return renderSppdList(state, app);
+    }
+    return renderHome(state, app);
+  };
+})();
+
+
+// ===== views/modals.js =====
+// Interactive Modals & Step Testing Report
+// Namespace: window.KMViews.renderModal
+(function () {
+  window.KMViews = window.KMViews || {};
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function toastCall(message) {
+    var safeMsg = message.replace(/'/g, "\\'");
+    return "if(window.KMApp){if(KMApp.showToast){KMApp.showToast('" + safeMsg + "');}else if(KMApp.toast){KMApp.toast('" + safeMsg + "');}}";
+  }
+
+  function renderPicModal(data) {
+    var user = (window.KMData && window.KMData.user) || { name: "Firhan Richard", role: "Staf Operasional" };
+    var senderValue = user.name + " (" + user.role + ")";
+    var contextText = (data && data.context) ? data.context : "Dokumen & Prosedur Kerja";
+
+    return {
+      title: "Hubungi PIC",
+      maxWidth: "560px",
+      body: '' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--sage-surface);border:1px solid var(--sage-border);border-radius:10px;padding:12px 14px;">' +
+          '<div style="display:flex;align-items:center;gap:10px;">' +
+            '<div class="avatar">RN</div>' +
+            '<div>' +
+              '<div style="font-weight:600;font-size:14px;">Rina, Divisi SDM</div>' +
+              '<div class="text-xs muted">Rata-rata balasan dalam 1 hari kerja</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="badge badge-green"><span class="b-dot"></span>Topik: ' + escapeHtml(contextText) + '</span>' +
+        '</div>' +
+        '<form onsubmit="KMApp.submitPicForm(event)" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<div class="form-field">' +
+            '<label for="pic-sender">Pengirim</label>' +
+            '<input id="pic-sender" name="sender" type="text" value="' + escapeHtml(senderValue) + '" readonly />' +
+          '</div>' +
+          '<div class="form-field">' +
+            '<label for="pic-question">Topik / Pertanyaan untuk PIC</label>' +
+            '<textarea id="pic-question" name="question" rows="4" required placeholder="Tuliskan detail pertanyaan atau konfirmasi yang Anda butuhkan terkait ' + escapeHtml(contextText) + '..."></textarea>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">' +
+            '<button type="button" class="btn btn-secondary" onclick="KMApp.closeModal()">Batal</button>' +
+            '<button type="submit" class="btn btn-primary">Kirim ke PIC</button>' +
+          '</div>' +
+        '</form>'
+    };
+  }
+
+  function renderDownloadModal(data) {
+    var docTitle = (data && data.title) ? data.title : "Templat SPPD (Versi 2.1)";
+    var msg = "Mengunduh " + docTitle + "...";
+
+    return {
+      title: "Unduh Dokumen / Templat",
+      maxWidth: "520px",
+      body: '' +
+        '<div style="background:var(--sage-surface);border:1px solid var(--sage-border);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+          '<div>' +
+            '<div style="font-weight:600;font-size:14px;">' + escapeHtml(docTitle) + '</div>' +
+            '<div class="text-xs muted">Dokumen resmi siap pakai • Divisi SDM</div>' +
+          '</div>' +
+          '<span class="badge badge-green"><span class="b-dot"></span>Berlaku</span>' +
+        '</div>' +
+        '<div class="form-field">' +
+          '<label>Pilih Format Berkas</label>' +
+          '<div class="grid-2">' +
+            '<label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--white);cursor:pointer;font-weight:500;color:var(--text);">' +
+              '<input type="radio" name="dl-format" value="PDF" checked />' +
+              '<span>PDF (.pdf)</span>' +
+            '</label>' +
+            '<label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--white);cursor:pointer;font-weight:500;color:var(--text);">' +
+              '<input type="radio" name="dl-format" value="DOCX" />' +
+              '<span>Word (.docx)</span>' +
+            '</label>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">' +
+          '<button type="button" class="btn btn-secondary" onclick="KMApp.closeModal()">Tutup</button>' +
+          '<button type="button" class="btn btn-primary" onclick="' + toastCall(msg) + 'KMApp.closeModal();">Unduh Berkas</button>' +
+        '</div>'
+    };
+  }
+
+  function renderExampleModal() {
+    var user = (window.KMData && window.KMData.user) || { name: "Febriyana Nugraha" };
+    return {
+      title: "Contoh Pengajuan SPPD Luar Kota",
+      maxWidth: "560px",
+      body: '' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+          '<span class="text-xs muted">Referensi Pengisian Templat SPPD Versi 2.1</span>' +
+          '<span class="badge badge-green"><span class="b-dot"></span>Disetujui Atasan &amp; SDM</span>' +
+        '</div>' +
+        '<div class="card" style="background:var(--sage-bg);padding:16px;display:flex;flex-direction:column;gap:10px;">' +
+          '<div class="grid-2">' +
+            '<div>' +
+              '<div class="text-xs muted">Nama Pemohon</div>' +
+              '<div style="font-weight:600;">' + escapeHtml(user.name) + ' (Gol. II)</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="text-xs muted">Tujuan Perjalanan</div>' +
+              '<div style="font-weight:600;">Bandung (2 malam)</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="text-xs muted">Batas Penginapan</div>' +
+              '<div style="font-weight:600;">Rp 650.000 / malam</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="text-xs muted">Uang Makan Harian</div>' +
+              '<div style="font-weight:600;">Rp 200.000 / hari kerja</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="border-top:1px solid var(--border);padding-top:10px;">' +
+            '<div class="text-xs muted">Status &amp; Alur Persetujuan</div>' +
+            '<div class="text-sm" style="margin-top:2px;">Diajukan H-3 kerja memakai Templat SPPD v2.1, disetujui oleh Atasan Langsung &amp; Divisi SDM. Bukti transaksi diunggah digital maksimal H+5 kerja.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px;">' +
+          '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.openModal(\'download\', { title: \'Templat SPPD (Versi 2.1)\' })">Unduh Templat SPPD v2.1</button>' +
+          '<button type="button" class="btn btn-primary" onclick="KMApp.closeModal()">Tutup</button>' +
+        '</div>'
+    };
+  }
+
+  function renderReportModal() {
+    var msg = "Laporan ketidaksesuaian jawaban berhasil dikirim ke Divisi SDM.";
+    return {
+      title: "Laporkan Jawaban Keliru",
+      maxWidth: "540px",
+      body: '' +
+        '<form onsubmit="event.preventDefault();' + toastCall(msg) + 'KMApp.closeModal();" style="display:flex;flex-direction:column;gap:12px;">' +
+          '<div class="form-field">' +
+            '<label for="report-reason">Alasan Pelaporan</label>' +
+            '<select id="report-reason" required>' +
+              '<option value="nominal">Nominal atau angka tidak sesuai aturan terbaru</option>' +
+              '<option value="kedaluwarsa">Dokumen rujukan sudah dicabut / versi lama</option>' +
+              '<option value="tidak-lengkap">Penjelasan kurang lengkap atau membingungkan</option>' +
+              '<option value="lainnya">Lainnya</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="form-field">' +
+            '<label for="report-notes">Catatan Tambahan</label>' +
+            '<textarea id="report-notes" rows="4" required placeholder="Tuliskan bagian jawaban yang keliru agar tim pengelola dokumen dapat segera memperbaikinya..."></textarea>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">' +
+            '<button type="button" class="btn btn-secondary" onclick="KMApp.closeModal()">Batal</button>' +
+            '<button type="submit" class="btn btn-primary">Kirim Laporan</button>' +
+          '</div>' +
+        '</form>'
+    };
+  }
+
+  function renderCompareModal() {
+    var rows = [
+      {
+        aspek: "Batas Penginapan Gol. I–II",
+        v2: "Maksimal Rp 450.000 / malam",
+        v3: "Maksimal Rp 650.000 / malam"
+      },
+      {
+        aspek: "Batas Penginapan Gol. III–IV",
+        v2: "Maksimal Rp 700.000 / malam",
+        v3: "Maksimal Rp 950.000 / malam"
+      },
+      {
+        aspek: "Uang Makan Harian",
+        v2: "Rp 175.000 / hari (kuitansi cetak)",
+        v3: "Rp 200.000 / hari (klaim digital portal SDM)"
+      },
+      {
+        aspek: "Batas Pelaporan",
+        v2: "H+5 kerja (serah bukti fisik)",
+        v3: "H+5 kerja via portal SDM"
+      }
+    ];
+
+    var rowsHtml = rows.map(function (r) {
+      return '' +
+        '<tr>' +
+          '<td style="font-weight:600;">' + r.aspek + '</td>' +
+          '<td class="muted">' + r.v2 + '</td>' +
+          '<td style="font-weight:600;color:var(--primary);background:var(--sage-surface);">' + r.v3 + '</td>' +
+        '</tr>';
+    }).join("");
+
+    return {
+      title: "Bandingkan Versi 2.0 vs Versi 3.0",
+      maxWidth: "680px",
+      body: '' +
+        '<p class="text-sm muted">Perbandingan ketentuan utama SOP Perjalanan Dinas (SOP/HRD/014) antara arsip Versi 2.0 dan Versi 3.0 yang berlaku saat ini.</p>' +
+        '<div class="table-wrap">' +
+          '<table class="doc-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Aspek Ketentuan</th>' +
+                '<th>Versi 2.0 <span class="badge badge-amber" style="margin-left:4px;">Diubah</span></th>' +
+                '<th>Versi 3.0 <span class="badge badge-green" style="margin-left:4px;">Berlaku</span></th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' +
+              rowsHtml +
+            '</tbody>' +
+          '</table>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">' +
+          '<button type="button" class="btn btn-secondary" onclick="KMApp.closeModal()">Tutup</button>' +
+          '<button type="button" class="btn btn-primary" onclick="KMApp.closeModal();KMApp.navigate(\'detail\', { version: \'3.0\' });">Buka Versi 3.0</button>' +
+        '</div>'
+    };
+  }
+
+  function renderFaqModal() {
+    var faqs = [
+      {
+        q: "1. Berapa batas biaya penginapan untuk perjalanan dinas luar kota?",
+        a: "Pegawai operasional dan staf (Golongan I–II) maksimal Rp 650.000 per malam, sedangkan supervisor dan manajer (Golongan III–IV) maksimal Rp 950.000 per malam sesuai SOP Perjalanan Dinas Versi 3.0."
+      },
+      {
+        q: "2. Kapan pengajuan SPPD dan pelaporan kuitansi harus dilakukan?",
+        a: "Pengajuan wajib dikirim minimal H-3 hari kerja sebelum keberangkatan menggunakan Templat SPPD Versi 2.1, dan bukti transaksi diunggah digital melalui portal SDM maksimal H+5 hari kerja setelah perjalanan selesai."
+      },
+      {
+        q: "3. Bagaimana jika ada kebutuhan perjalanan mendadak atau biaya di luar standar?",
+        a: "Pegawai wajib meminta persetujuan tertulis dari atasan langsung dan berkoordinasi dengan PIC Divisi SDM sebelum keberangkatan agar pencairan klaim tidak tertolak."
+      }
+    ];
+
+    var itemsHtml = faqs.map(function (item) {
+      return '' +
+        '<div style="background:var(--sage-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;">' +
+          '<div style="font-weight:600;color:var(--text);">' + item.q + '</div>' +
+          '<div class="text-sm muted">' + item.a + '</div>' +
+        '</div>';
+    }).join("");
+
+    return {
+      title: "FAQ Terkait Pengajuan SPPD",
+      maxWidth: "600px",
+      body: '' +
+        '<div class="banner-sage">' +
+          '<span>&#10003; Divalidasi oleh Rina, Divisi SDM &bull; 10 Maret 2026</span>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+          itemsHtml +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px;">' +
+          '<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.openModal(\'pic\', { context: \'Pengajuan SPPD\' })">Masih perlu bantuan? Hubungi PIC</button>' +
+          '<button type="button" class="btn btn-primary" onclick="KMApp.closeModal()">Tutup</button>' +
+        '</div>'
+    };
+  }
+
+  function renderResultsModal(state) {
+    var logs = Array.isArray(state.testLog)
+      ? state.testLog
+      : (state.testLog ? Object.values(state.testLog) : []);
+    var count = logs.length;
+
+    var totalTime = 0;
+    var totalClicks = 0;
+    var rowsHtml = logs.map(function (item) {
+      var scenarioName = item.scenario || item.code || item.title || "-";
+      var ideaName = item.idea || "-";
+      var seconds = Number(item.durationSec !== undefined ? item.durationSec : (item.seconds !== undefined ? item.seconds : (item.elapsedSec || 0)));
+      var clicks = Number(item.clicks !== undefined ? item.clicks : (item.clickCount || 0));
+      var route = item.route || item.trail || item.nodeTrail || item.path || "-";
+      var status = item.status || "Selesai";
+
+      totalTime += isNaN(seconds) ? 0 : seconds;
+      totalClicks += isNaN(clicks) ? 0 : clicks;
+
+      var statusCls = status.toLowerCase().indexOf("gagal") !== -1 ? "badge-red" : "badge-green";
+      return '' +
+        '<tr>' +
+          '<td style="font-weight:600;">' + escapeHtml(scenarioName) + '</td>' +
+          '<td class="muted">' + escapeHtml(ideaName) + '</td>' +
+          '<td style="font-variant-numeric:tabular-nums;">' + seconds.toFixed(1) + ' dtk</td>' +
+          '<td style="font-variant-numeric:tabular-nums;">' + clicks + ' klik</td>' +
+          '<td><span class="trail-text" style="display:inline-block;max-width:220px;">' + escapeHtml(route) + '</span></td>' +
+          '<td><span class="badge ' + statusCls + '"><span class="b-dot"></span>' + escapeHtml(status) + '</span></td>' +
+        '</tr>';
+    }).join("");
+
+    var avgTime = count > 0 ? (totalTime / count).toFixed(1) : "0.0";
+    var avgClicks = count > 0 ? (totalClicks / count).toFixed(1) : "0.0";
+
+    var tableContent = count > 0
+      ? '<div class="table-wrap" style="overflow-x:auto;">' +
+          '<table class="doc-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Skenario</th>' +
+                '<th>Ide Prioritas</th>' +
+                '<th>Waktu Tempuh</th>' +
+                '<th>Jumlah Klik</th>' +
+                '<th>Jalur Node</th>' +
+                '<th>Status</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+        '</div>'
+      : '<div class="card text-sm muted" style="text-align:center;background:var(--sage-bg);">Belum ada skenario step testing yang tercatat. Jalankan salah satu skenario di bilah atas lalu selesaikan alurnya.</div>';
+
+    return {
+      title: "Laporan Hasil Step Testing",
+      maxWidth: "860px",
+      body: '' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+          '<span class="metric-pill">Skenario Selesai: <strong>' + count + '</strong></span>' +
+          '<span class="metric-pill">Rata-rata Waktu Tempuh: <strong>' + avgTime + ' detik</strong></span>' +
+          '<span class="metric-pill">Rata-rata Jumlah Klik: <strong>' + avgClicks + ' klik</strong></span>' +
+        '</div>' +
+        tableContent +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px;">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+            '<button type="button" class="btn btn-primary" onclick="KMApp.exportTestCsv()">Unduh CSV Hasil Uji</button>' +
+            '<button type="button" class="btn btn-secondary" onclick="KMApp.copyTestReport()">Salin Ringkasan</button>' +
+          '</div>' +
+          '<button type="button" class="btn btn-soft" onclick="KMApp.closeModal()">Tutup</button>' +
+        '</div>'
+    };
+  }
+
+  window.KMViews.renderModal = function (state, app) {
+    if (!state || !state.modal || !state.modal.open) {
+      return "";
+    }
+
+    var name = state.modal.name;
+    var data = state.modal.data || state.modal.payload || state.modal;
+    var content;
+
+    if (name === "pic") {
+      content = renderPicModal(data);
+    } else if (name === "download") {
+      content = renderDownloadModal(data);
+    } else if (name === "example") {
+      content = renderExampleModal();
+    } else if (name === "report") {
+      content = renderReportModal();
+    } else if (name === "compare") {
+      content = renderCompareModal();
+    } else if (name === "faq") {
+      content = renderFaqModal();
+    } else if (name === "results") {
+      content = renderResultsModal(state, app);
+    } else {
+      return "";
+    }
+
+    return '' +
+      '<div class="modal-backdrop open" onclick="if(event.target===this && window.KMApp && KMApp.closeModal){KMApp.closeModal();}">' +
+        '<div class="modal-box" role="dialog" aria-modal="true" style="max-width:' + content.maxWidth + ';">' +
+          '<div class="modal-head">' +
+            '<h2>' + content.title + '</h2>' +
+            '<button type="button" class="modal-close" aria-label="Tutup" onclick="KMApp.closeModal()">&times;</button>' +
+          '</div>' +
+          content.body +
+        '</div>' +
+      '</div>';
+  };
+})();
+
+
+// ===== app.js =====
+// Core Application Controller, Router & Step Testing Telemetry
+// Namespace: window.KMApp
+(function () {
+  const STORAGE_AUTH_KEY = "km_proto_auth_user_v1";
+  const STORAGE_LOG_KEY = "km_proto_test_log_v1";
+
+  const state = {
+    auth: {
+      loggedIn: false,
+      user: null,
+      loading: false,
+      doneAnim: false,
+      progress: 0,
+      stepText: "",
+      error: "",
+      showPassword: false,
+      inputUser: ""
+    },
+    route: "assistant",
+    viewport: "desktop",
+    testerHidden: false,
+    activeScenarioId: "sc1",
+    timer: {
+      running: false,
+      startedAt: null,
+      elapsedMs: 0,
+      clicks: 0,
+      trail: ["A"]
+    },
+    testLog: {},
+    assistant: {
+      mode: "home",
+      query: "",
+      topic: "sppd",
+      protection: false,
+      feedback: null,
+      searching: false
+    },
+    catalog: {
+      sub: "home",
+      filter: "Semua"
+    },
+    detail: {
+      version: "3.0"
+    },
+    changes: {
+      sub: "list",
+      taskFilter: "Semua",
+      periodFilter: "30"
+    },
+    modal: {
+      open: false,
+      name: null,
+      payload: {}
+    }
+  };
+
+  let timerInterval = null;
+  let toastTimeout = null;
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function persistSession() {
+    try {
+      if (state.auth.loggedIn && state.auth.user) {
+        localStorage.setItem(STORAGE_AUTH_KEY, state.auth.user.username);
+      } else {
+        localStorage.removeItem(STORAGE_AUTH_KEY);
+      }
+      localStorage.setItem(STORAGE_LOG_KEY, JSON.stringify(state.testLog));
+    } catch (_) {}
+  }
+
+  function restoreSession() {
+    try {
+      const savedUser = localStorage.getItem(STORAGE_AUTH_KEY);
+      if (savedUser && KMData.users && KMData.users[savedUser]) {
+        state.auth.loggedIn = true;
+        state.auth.user = KMData.users[savedUser];
+        KMData.user = KMData.users[savedUser];
+      }
+      const savedLog = localStorage.getItem(STORAGE_LOG_KEY);
+      if (savedLog) {
+        const parsed = JSON.parse(savedLog);
+        if (parsed && typeof parsed === "object") state.testLog = parsed;
+      }
+    } catch (_) {}
+  }
+
+  function renderLogin() {
+    const host = document.getElementById("login-screen");
+    if (!host) return;
+    if (state.auth.loggedIn) {
+      host.classList.add("hidden");
+      host.innerHTML = "";
+      return;
+    }
+    host.classList.remove("hidden");
+
+    if (state.auth.loading) {
+      host.innerHTML = `
+        <div class="login-card">
+          <div class="login-brand">
+            <div class="login-logo">KM</div>
+            <h2 style="font-size:18px;color:var(--primary);">AI-Assisted Knowledge Management</h2>
+          </div>
+          <div class="login-progress-box">
+            ${state.auth.doneAnim
+              ? '<div class="login-check">&#10003;</div>'
+              : '<div class="login-spinner"></div>'}
+            <div style="font-size:15px;font-weight:600;color:var(--text);">${escapeHtml(state.auth.stepText)}</div>
+            <div class="login-bar-track">
+              <div class="login-bar-fill" style="width:${state.auth.progress}%;"></div>
+            </div>
+            <div class="text-xs muted">Menyiapkan ruang kerja &amp; hak akses dokumen resmi...</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    host.innerHTML = `
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-logo">KM</div>
+          <div>
+            <h1 style="font-size:20px;color:var(--primary);">AI-Assisted Knowledge Management</h1>
+            <p class="text-xs muted" style="margin-top:4px;">Prototipe Sistem Manajemen Pengetahuan Internal</p>
+          </div>
+        </div>
+
+        ${state.auth.error ? `<div class="login-error">${escapeHtml(state.auth.error)}</div>` : ""}
+
+        <form onsubmit="KMApp.handleLoginSubmit(event)" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-field">
+            <label for="login-username">Username</label>
+            <input
+              id="login-username"
+              type="text"
+              value="${escapeHtml(state.auth.inputUser)}"
+              placeholder="Masukkan username"
+              autocomplete="username"
+              autocapitalize="none"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="login-password">Kata Sandi</label>
+            <div class="pw-wrap">
+              <input
+                id="login-password"
+                type="${state.auth.showPassword ? "text" : "password"}"
+                placeholder="Masukkan kata sandi"
+                autocomplete="current-password"
+                autocapitalize="none"
+                required
+              />
+              <button type="button" class="pw-toggle" onclick="KMApp.togglePasswordVisibility()">
+                ${state.auth.showPassword ? "Sembunyi" : "Lihat"}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="padding:11px 16px;font-size:14px;">
+            Masuk ke Portal
+          </button>
+        </form>
+
+        <div class="text-xs muted" style="text-align:center;padding-top:8px;border-top:1px solid var(--border-light);">
+          Sesi Step Testing &bull; Gunakan akun penguji yang telah diberikan.
+        </div>
+      </div>
+    `;
+  }
+
+  function togglePasswordVisibility() {
+    const userInp = document.getElementById("login-username");
+    if (userInp) state.auth.inputUser = userInp.value;
+    state.auth.showPassword = !state.auth.showPassword;
+    renderLogin();
+  }
+
+  function handleLoginSubmit(event) {
+    if (event) event.preventDefault();
+    const uEl = document.getElementById("login-username");
+    const pEl = document.getElementById("login-password");
+    const rawUser = uEl ? uEl.value.trim().toLowerCase() : "";
+    const rawPass = pEl ? pEl.value.trim().toLowerCase() : "";
+    state.auth.inputUser = uEl ? uEl.value.trim() : "";
+
+    const matched = KMData.users && KMData.users[rawUser];
+    if (!matched || rawPass !== matched.password) {
+      state.auth.error = "Username atau kata sandi tidak sesuai. Periksa kembali akun penguji Anda.";
+      renderLogin();
+      return;
+    }
+
+    // Animated login transition
+    state.auth.error = "";
+    state.auth.loading = true;
+    state.auth.doneAnim = false;
+    state.auth.progress = 30;
+    state.auth.stepText = "Memverifikasi kredensial pengguna...";
+    renderLogin();
+
+    setTimeout(function () {
+      state.auth.progress = 72;
+      state.auth.stepText = "Memuat hak akses dokumen resmi...";
+      renderLogin();
+    }, 420);
+
+    setTimeout(function () {
+      state.auth.progress = 100;
+      state.auth.doneAnim = true;
+      state.auth.stepText = "Selamat datang, " + matched.name + "!";
+      renderLogin();
+    }, 860);
+
+    setTimeout(function () {
+      state.auth.loading = false;
+      state.auth.doneAnim = false;
+      state.auth.loggedIn = true;
+      state.auth.user = matched;
+      KMData.user = matched;
+      state.route = "assistant";
+      state.assistant.mode = "home";
+      state.assistant.query = "";
+      persistSession();
+      render();
+      const frame = document.getElementById("app-frame");
+      if (frame) {
+        frame.classList.remove("app-enter");
+        void frame.offsetWidth;
+        frame.classList.add("app-enter");
+      }
+      showToast("Berhasil masuk sebagai " + matched.name);
+    }, 1350);
+  }
+
+  function logout() {
+    stopTimer();
+    state.auth.loggedIn = false;
+    state.auth.user = null;
+    state.auth.inputUser = "";
+    state.auth.error = "";
+    state.auth.showPassword = false;
+    state.modal.open = false;
+    persistSession();
+    render();
+    showToast("Anda telah keluar dari sesi.");
+  }
+
+  function updateHeaderUser() {
+    const u = state.auth.user || KMData.user;
+    if (!u) return;
+    const nEl = document.getElementById("header-user-name");
+    const rEl = document.getElementById("header-user-role");
+    const aEl = document.getElementById("header-user-avatar");
+    if (nEl) nEl.textContent = u.name;
+    if (rEl) rEl.textContent = u.role;
+    if (aEl) aEl.textContent = u.initials;
+  }
+
+  function startTimerIfNeeded() {
+    if (!state.timer.running && state.timer.startedAt === null) {
+      state.timer.running = true;
+      state.timer.startedAt = Date.now();
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimerDisplay, 100);
+    }
+  }
+
+  function getElapsedSec() {
+    const ms = state.timer.running && state.timer.startedAt
+      ? Date.now() - state.timer.startedAt
+      : state.timer.elapsedMs;
+    return (ms / 1000).toFixed(1);
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById("metric-time");
+    if (el) el.textContent = getElapsedSec() + " dtk";
+  }
+
+  function pushTrail(node) {
+    const last = state.timer.trail[state.timer.trail.length - 1];
+    if (last !== node) {
+      state.timer.trail.push(node);
+    }
+  }
+
+  function recordStep(node) {
+    startTimerIfNeeded();
+    state.timer.clicks += 1;
+    if (node) pushTrail(node);
+  }
+
+  function stopTimer() {
+    if (state.timer.running && state.timer.startedAt) {
+      state.timer.elapsedMs = Date.now() - state.timer.startedAt;
+    }
+    state.timer.running = false;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function resetScenario(scenarioId) {
+    stopTimer();
+    if (scenarioId) state.activeScenarioId = scenarioId;
+    state.timer = { running: false, startedAt: null, elapsedMs: 0, clicks: 0, trail: ["A"] };
+    state.modal = { open: false, name: null, payload: {} };
+    state.assistant.feedback = null;
+    state.assistant.searching = false;
+
+    // Position starting screen cleanly per scenario
+    if (state.activeScenarioId === "sc2") {
+      state.route = "detail";
+      state.detail.version = "3.0";
+      pushTrail("P1(v3.0)");
+    } else if (state.activeScenarioId === "sc3") {
+      state.route = "assistant";
+      state.assistant.mode = "home";
+      state.assistant.query = "";
+      state.catalog = { sub: "home", filter: "Semua" };
+    } else if (state.activeScenarioId === "sc4") {
+      state.route = "assistant";
+      state.assistant.mode = "home";
+      state.assistant.query = "";
+      state.changes = { sub: "list", taskFilter: "Semua", periodFilter: "30" };
+    } else {
+      state.route = "assistant";
+      state.assistant.mode = "home";
+      state.assistant.query = "";
+      state.assistant.protection = false;
+    }
+    render();
+    const sc = KMData.scenarios.find(s => s.id === state.activeScenarioId);
+    if (sc) showToast(`${sc.code} siap diuji: ${sc.title}`);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("km-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function navigate(route, params) {
+    params = params || {};
+    state.route = route;
+    state.modal.open = false;
+
+    if (route === "assistant") {
+      if (params.mode) state.assistant.mode = params.mode;
+      if (typeof params.query === "string") state.assistant.query = params.query;
+      if (params.topic) state.assistant.topic = params.topic;
+      if (typeof params.protection === "boolean") state.assistant.protection = params.protection;
+      recordStep(state.assistant.mode === "home" ? "H4" : state.assistant.mode === "answer" ? "J" : "N");
+    } else if (route === "catalog") {
+      state.catalog.sub = params.sub || "home";
+      if (params.filter) state.catalog.filter = params.filter;
+      recordStep(state.catalog.sub === "sppd" ? "L" : "P2");
+    } else if (route === "detail") {
+      state.detail.version = params.version || "3.0";
+      const isLeg = state.detail.version !== "3.0";
+      recordStep(isLeg ? `P1(v${state.detail.version})->B` : "P1(v3.0)");
+    } else if (route === "changes") {
+      state.changes.sub = params.sub || "list";
+      if (params.taskFilter) state.changes.taskFilter = params.taskFilter;
+      if (params.periodFilter) state.changes.periodFilter = params.periodFilter;
+      recordStep(state.changes.sub === "summary" ? "P3(Ringkasan)" : "P3(Daftar)");
+    }
+
+    render();
+    const mainEl = document.getElementById("km-main");
+    if (mainEl) mainEl.scrollTop = 0;
+  }
+
+  function askAssistant(queryStr) {
+    const q = (queryStr || "").trim();
+    if (!q) {
+      showToast("Ketik pertanyaan terlebih dahulu atau pilih contoh pertanyaan.");
+      return;
+    }
+    state.route = "assistant";
+    state.assistant.query = q;
+    state.assistant.feedback = null;
+    recordStep("H4->S1");
+
+    const low = q.toLowerCase();
+    const isSppd = /sppd|penginapan|hotel|dinas|biaya|perjalanan|uang makan|kuitansi/.test(low);
+    const isCuti = /cuti|menikah|nikah|izin/.test(low);
+    const isExplicitNotFound = /penarikan online|laundry|parkir|bonus|lembur/.test(low);
+
+    if (!isExplicitNotFound && (isSppd || isCuti)) {
+      state.assistant.mode = "answer";
+      state.assistant.topic = isCuti && !isSppd ? "cuti" : "sppd";
+      pushTrail("D1(Ya)->J");
+    } else {
+      state.assistant.mode = "notfound";
+      pushTrail("D1(Tidak)->N");
+    }
+    render();
+  }
+
+  function handleAssistantSubmit(event) {
+    if (event) event.preventDefault();
+    const inp = document.getElementById("assistant-query-input");
+    askAssistant(inp ? inp.value : "");
+  }
+
+  function handleHeaderSearch(event) {
+    if (event) event.preventDefault();
+    const inp = document.getElementById("header-search-input");
+    askAssistant(inp ? inp.value : "");
+  }
+
+  function toggleProtection() {
+    state.assistant.protection = !state.assistant.protection;
+    recordStep(state.assistant.protection ? "J(Perlindungan)" : "J");
+    render();
+    showToast(state.assistant.protection
+      ? "Mode Perlindungan Dokumen aktif: versi lama dikecualikan."
+      : "Mode Perlindungan Dokumen dimatikan.");
+  }
+
+  function recordFeedback(val) {
+    state.assistant.feedback = val;
+    recordStep();
+    render();
+    showToast(val === "Ya"
+      ? "Terima kasih! Umpan balik positif dicatat."
+      : "Umpan balik dicatat. Anda juga dapat melaporkan detail kekeliruan.");
+  }
+
+  function setCatalogFilter(filterVal) {
+    state.catalog.filter = filterVal;
+    recordStep("P2");
+    render();
+  }
+
+  function setChangesFilter(key, val) {
+    state.changes[key] = val;
+    recordStep("P3(Daftar)");
+    render();
+  }
+
+  function openModal(name, payload) {
+    state.modal = { open: true, name: name, payload: payload || {} };
+    recordStep(name === "pic" ? "PIC" : null);
+    renderModalOnly();
+  }
+
+  function closeModal() {
+    state.modal = { open: false, name: null, payload: {} };
+    renderModalOnly();
+  }
+
+  function completeTask(nodeCode, message) {
+    startTimerIfNeeded();
+    state.timer.clicks += 1;
+    pushTrail(nodeCode);
+    stopTimer();
+
+    const sc = KMData.scenarios.find(s => s.id === state.activeScenarioId);
+    const sec = getElapsedSec();
+    if (sc) {
+      state.testLog[sc.id] = {
+        id: sc.id,
+        user: (state.auth.user || KMData.user).name,
+        code: sc.code,
+        idea: sc.idea,
+        title: sc.title,
+        elapsedSec: sec,
+        clicks: state.timer.clicks,
+        trail: state.timer.trail.join(" -> "),
+        status: "Selesai",
+        completedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      };
+      persistSession();
+    }
+    render();
+    showToast(`${message} (${sec} detik, ${state.timer.clicks} langkah)`);
+  }
+
+  function submitPicForm(event) {
+    if (event) event.preventDefault();
+    closeModal();
+    completeTask("PIC", "Pertanyaan terkirim ke Rina (Divisi SDM)");
+  }
+
+  function submitReportForm(event) {
+    if (event) event.preventDefault();
+    closeModal();
+    showToast("Laporan jawaban keliru dikirim ke tim kurator pengetahuan.");
+  }
+
+  function confirmDownload(title, format) {
+    closeModal();
+    showToast(`Mengunduh ${title} (${format}) — simulasi prototipe.`);
+  }
+
+  function setViewport(mode) {
+    state.viewport = mode;
+    render();
+  }
+
+  function toggleTesterBar(hide) {
+    state.testerHidden = hide;
+    render();
+  }
+
+  function exportTestCsv() {
+    const entries = Object.values(state.testLog);
+    if (!entries.length) {
+      showToast("Belum ada skenario yang selesai diuji.");
+      return;
+    }
+    const header = ["Penguji", "Skenario", "Ide Prioritas", "Judul", "Waktu (detik)", "Jumlah Klik", "Jalur Flowchart", "Status", "Jam Selesai"];
+    const rows = entries.map(e => [e.user || KMData.user.name, e.code, e.idea, e.title, e.elapsedSec, e.clicks, e.trail, e.status, e.completedAt]);
+    const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Hasil_Step_Testing_AI_KM.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("CSV hasil step testing berhasil diunduh.");
+  }
+
+  function copyTestReport() {
+    const entries = Object.values(state.testLog);
+    if (!entries.length) {
+      showToast("Belum ada skenario yang selesai diuji.");
+      return;
+    }
+    const lines = [
+      `Hasil Step Testing AI-Assisted Knowledge Management (Pengguna: ${KMData.user.name})`,
+      ...entries.map(e => `- ${e.code} [${e.idea}]: ${e.elapsedSec} dtk | ${e.clicks} klik | Jalur: ${e.trail}`)
+    ];
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("Ringkasan hasil uji disalin ke clipboard."));
+    } else {
+      showToast("Salin manual dari tabel hasil uji.");
+    }
+  }
+
+  function renderTesterBar() {
+    const bar = document.getElementById("tester-bar");
+    const floatBtn = document.getElementById("btn-show-tester");
+    if (!bar || !floatBtn) return;
+
+    bar.classList.toggle("hidden-mode", state.testerHidden);
+    floatBtn.classList.toggle("visible", state.testerHidden);
+
+    const activeSc = KMData.scenarios.find(s => s.id === state.activeScenarioId) || KMData.scenarios[0];
+    const doneCount = Object.keys(state.testLog).length;
+
+    bar.innerHTML = `
+      <div class="tester-row">
+        <div class="tester-group">
+          <span class="tester-label">Step Testing:</span>
+          ${KMData.scenarios.map(sc => {
+            const isActive = sc.id === state.activeScenarioId;
+            const isDone = Boolean(state.testLog[sc.id]);
+            const cls = isActive ? "t-btn active" : isDone ? "t-btn done" : "t-btn";
+            return `<button class="${cls}" onclick="KMApp.resetScenario('${sc.id}')" title="${escapeHtml(sc.goal)}">${isDone ? "✓ " : ""}${sc.code}: ${sc.idea.split(":")[0]}</button>`;
+          }).join("")}
+        </div>
+        <div class="tester-group">
+          <button class="t-btn ${state.viewport === "desktop" ? "active" : ""}" onclick="KMApp.setViewport('desktop')">Desktop 1440px</button>
+          <button class="t-btn ${state.viewport === "mobile" ? "active" : ""}" onclick="KMApp.setViewport('mobile')">Smartphone 390px</button>
+          <button class="t-btn warn" onclick="KMApp.openModal('results')">Hasil Uji (${doneCount}/5)</button>
+          <button class="t-btn" onclick="KMApp.resetScenario('${state.activeScenarioId}')">Reset</button>
+          <button class="t-btn" onclick="KMApp.toggleTesterBar(true)">Mode Responden</button>
+        </div>
+      </div>
+      <div class="metrics-strip">
+        <div class="tester-group">
+          <span class="metric-pill">Ide: <strong>${escapeHtml(activeSc.idea)}</strong></span>
+          <span class="metric-pill">Kecepatan: <strong id="metric-time">${getElapsedSec()} dtk</strong></span>
+          <span class="metric-pill">Langkah: <strong>${state.timer.clicks} klik</strong></span>
+          <span class="trail-text" title="${escapeHtml(state.timer.trail.join(" -> "))}">Jalur: ${escapeHtml(state.timer.trail.join(" → "))}</span>
+        </div>
+        <span class="text-xs muted">Tugas: ${escapeHtml(activeSc.goal)}</span>
+      </div>
+    `;
+  }
+
+  function renderNav() {
+    const items = [
+      { id: "assistant", label: "Beranda (Tanya Asisten)", short: "Beranda" },
+      { id: "catalog", label: "Katalog Rujukan", short: "Katalog" },
+      { id: "detail", label: "Dokumen", short: "Dokumen" },
+      { id: "changes", label: "Apa yang Berubah", short: "Perubahan" }
+    ];
+    const sideNav = document.getElementById("sidebar-nav");
+    if (sideNav) {
+      sideNav.innerHTML = items.map(it => `
+        <button class="nav-item ${state.route === it.id ? "active" : ""}" onclick="KMApp.navigate('${it.id}')">
+          <span class="dot"></span>${it.label}
+        </button>
+      `).join("");
+    }
+    const mobNav = document.getElementById("mobile-nav");
+    if (mobNav) {
+      mobNav.innerHTML = items.map(it => `
+        <button class="m-pill ${state.route === it.id ? "active" : ""}" onclick="KMApp.navigate('${it.id}')">${it.short}</button>
+      `).join("");
+    }
+  }
+
+  function renderModalOnly() {
+    const host = document.getElementById("km-modal-root");
+    if (!host || !window.KMViews || !window.KMViews.renderModal) return;
+    host.innerHTML = window.KMViews.renderModal(state, window.KMApp);
+  }
+
+  function render() {
+    const frame = document.getElementById("app-frame");
+    const bar = document.getElementById("tester-bar");
+    const floatBtn = document.getElementById("btn-show-tester");
+
+    renderLogin();
+
+    if (!state.auth.loggedIn) {
+      if (frame) frame.classList.add("app-hidden");
+      if (bar) bar.classList.add("app-hidden");
+      if (floatBtn) floatBtn.classList.remove("visible");
+      return;
+    }
+
+    if (frame) {
+      frame.classList.remove("app-hidden");
+      frame.classList.toggle("mobile", state.viewport === "mobile");
+    }
+    if (bar) bar.classList.remove("app-hidden");
+
+    updateHeaderUser();
+    renderTesterBar();
+    renderNav();
+
+    const mainEl = document.getElementById("km-main");
+    if (mainEl && window.KMViews) {
+      if (state.route === "assistant") {
+        mainEl.innerHTML = window.KMViews.renderTanyaAsisten(state, window.KMApp);
+      } else if (state.route === "catalog") {
+        mainEl.innerHTML = window.KMViews.renderKatalogRujukan(state, window.KMApp);
+      } else if (state.route === "detail") {
+        mainEl.innerHTML = window.KMViews.renderDetailDokumen(state, window.KMApp);
+      } else if (state.route === "changes") {
+        mainEl.innerHTML = window.KMViews.renderApaYangBerubah(state, window.KMApp);
+      }
+    }
+    renderModalOnly();
+  }
+
+  // Event delegation for data-action buttons (citations, etc.)
+  document.addEventListener("click", function (e) {
+    const target = e.target.closest("[data-action]");
+    if (!target) return;
+    const act = target.getAttribute("data-action");
+    if (act === "open-doc") {
+      navigate("detail", { version: target.getAttribute("data-version") || "3.0" });
+    } else if (act === "open-catalog") {
+      navigate("catalog", { sub: "home" });
+    } else if (act === "open-catalog-sppd") {
+      navigate("catalog", { sub: "sppd" });
+    } else if (act === "open-changes") {
+      navigate("changes", { sub: "summary" });
+    } else if (act === "download-template") {
+      openModal("download", { title: "Templat SPPD (Versi 2.1)" });
+    } else if (act === "open-example") {
+      openModal("example");
+    }
+  });
+
+  window.KMApp = {
+    state,
+    escapeHtml,
+    handleLoginSubmit,
+    togglePasswordVisibility,
+    logout,
+    navigate,
+    askAssistant,
+    handleAssistantSubmit,
+    handleHeaderSearch,
+    toggleProtection,
+    recordFeedback,
+    setCatalogFilter,
+    setChangesFilter,
+    openModal,
+    closeModal,
+    completeTask,
+    submitPicForm,
+    submitReportForm,
+    confirmDownload,
+    setViewport,
+    toggleTesterBar,
+    resetScenario,
+    exportTestCsv,
+    copyTestReport,
+    showToast,
+    init: function () {
+      restoreSession();
+      render();
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", function () {
+    window.KMApp.init();
+  });
+})();
+
+  </script>
+</body>
+</html>
