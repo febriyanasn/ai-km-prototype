@@ -2883,8 +2883,9 @@ window.KMData = {
 
     var chunks = splitIntoChunks(normalized);
     var firstChunkText = chunks[0] ? chunks[0].text : normalized;
-    var summary = firstChunkText.split(/(?<=[.!?])\s+/)[0] || firstChunkText.slice(0, 140);
-    if (summary.length > 155) summary = summary.slice(0, 152) + "...";
+    var sentences = firstChunkText.split(/(?<=[.!?])\s+/);
+    var summary = sentences.slice(0, 2).join(" ") || firstChunkText.slice(0, 280);
+    if (summary.length > 340) summary = summary.slice(0, 337) + "...";
 
     var lowTitle = title.toLowerCase();
     var jenis = /templat|formulir/.test(lowTitle)
@@ -3157,11 +3158,17 @@ window.KMData = {
       .filter(function (s) { return s.doc.id === primaryDoc.id; })
       .slice(0, 2);
 
+    var seenAnswerHeadings = {};
     var answerParts = topMatches.map(function (m, idx) {
       var num = "[" + (idx + 1) + "]";
-      var heading = escapeHtml(m.chunk.heading);
+      var rawH = String(m.chunk.heading || "").trim();
+      var hKey = rawH.toLowerCase();
+      var prefix = (rawH && !seenAnswerHeadings[hKey])
+        ? '<strong>' + escapeHtml(rawH) + ':</strong> '
+        : '';
+      if (hKey) seenAnswerHeadings[hKey] = true;
       var body = escapeHtml(m.chunk.text);
-      return '<strong>' + heading + ':</strong> ' + body +
+      return prefix + body +
         ' <button class="cite" data-action="open-published-doc" data-doc-id="' + escapeHtml(primaryDoc.id) + '">' + num + '</button>';
     });
 
@@ -3927,11 +3934,24 @@ window.KMViews.renderDetailDokumen = function (state, app) {
 
   if (customDoc) {
     var esc = (app && app.escapeHtml) ? app.escapeHtml : function (s) { return String(s || ""); };
-    var chunksHtml = (customDoc.chunks || []).map(function (ch) {
+    var groupedSections = [];
+    (customDoc.chunks || []).forEach(function (ch) {
+      var h = String(ch.heading || "").trim();
+      var prev = groupedSections.length ? groupedSections[groupedSections.length - 1] : null;
+      if (prev && prev.heading.toLowerCase() === h.toLowerCase()) {
+        prev.paragraphs.push(ch.text);
+      } else {
+        groupedSections.push({ heading: h, paragraphs: [ch.text] });
+      }
+    });
+    var chunksHtml = groupedSections.map(function (sec) {
+      var parasHtml = sec.paragraphs.map(function (p) {
+        return `<p class="text-sm" style="color:var(--text); line-height:1.7;">${esc(p)}</p>`;
+      }).join("");
       return `
-        <div style="display:flex; flex-direction:column; gap:5px;">
-          <h3>${esc(ch.heading)}</h3>
-          <p class="text-sm" style="color:var(--text); line-height:1.65;">${esc(ch.text)}</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${sec.heading ? `<h3>${esc(sec.heading)}</h3>` : ""}
+          ${parasHtml}
         </div>
       `;
     }).join("");
@@ -4858,10 +4878,15 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
         return '<option value="' + esc(j) + '" ' + (d.jenis === j ? "selected" : "") + '>' + esc(j) + '</option>';
       }).join("");
 
-      var sectionCount = (d.chunks || []).length || 1;
+      var uniqueHeadings = [];
+      (d.chunks || []).forEach(function (ch) {
+        var h = String(ch.heading || "").trim();
+        if (h && uniqueHeadings.indexOf(h) === -1) uniqueHeadings.push(h);
+      });
+      var sectionCount = uniqueHeadings.length || 1;
       var autoSummaryText = d.summary || "";
-      var keyPointsHtml = (d.chunks || []).slice(0, 4).map(function (ch) {
-        return '<li><strong>' + esc(ch.heading) + '</strong></li>';
+      var keyPointsHtml = uniqueHeadings.slice(0, 6).map(function (h) {
+        return '<li><strong>' + esc(h) + '</strong></li>';
       }).join("");
 
       stepContent = '' +
@@ -4903,11 +4928,11 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
           '<div class="form-field">' +
             '<label>Ringkasan Isi Dokumen (Ditampilkan di Beranda, Katalog &amp; Apa yang Berubah)</label>' +
-            '<textarea rows="3" onchange="KMApp.updateDraftField(\'summary\', this.value)">' + esc(autoSummaryText) + '</textarea>' +
+            '<textarea rows="6" style="min-height:140px; resize:vertical; line-height:1.6;" onchange="KMApp.updateDraftField(\'summary\', this.value)">' + esc(autoSummaryText) + '</textarea>' +
           '</div>' +
 
           '<div class="banner-sage" style="flex-direction:column; align-items:flex-start; gap:6px;">' +
-            '<div style="font-weight:600; font-size:13px;">&#10003; Siap diindeks otomatis ke Asisten KAWAN (' + sectionCount + ' pokok bahasan terdeteksi)</div>' +
+            '<div style="font-weight:600; font-size:13px;">&#10003; Siap diindeks otomatis ke Asisten KAWAN (' + sectionCount + ' bagian utama terdeteksi)</div>' +
             (keyPointsHtml ? '<ul style="padding-left:18px; font-size:12px; display:flex; flex-direction:column; gap:2px; margin:0;">' + keyPointsHtml + '</ul>' : '') +
             '<div class="text-xs muted">Pemecahan pasal untuk pencarian &amp; sitasi KAWAN diproses otomatis di belakang layar saat dokumen diterbitkan.</div>' +
           '</div>' +
@@ -4915,7 +4940,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           '<details class="rag-fulltext-details">' +
             '<summary class="text-xs" style="font-weight:600; color:var(--primary); cursor:pointer;">Lihat / edit teks lengkap hasil ekstraksi (opsional)</summary>' +
             '<div class="form-field" style="margin-top:10px;">' +
-              '<textarea rows="7" onchange="KMApp.updateDraftField(\'rawText\', this.value)">' + esc(d.rawText || (d.chunks || []).map(function (c) { return c.heading + "\n" + c.text; }).join("\n\n")) + '</textarea>' +
+              '<textarea rows="16" style="min-height:320px; resize:vertical; line-height:1.65;" onchange="KMApp.updateDraftField(\'rawText\', this.value)">' + esc(d.rawText || (d.chunks || []).map(function (c) { return c.heading + "\n" + c.text; }).join("\n\n")) + '</textarea>' +
             '</div>' +
           '</details>' +
 
