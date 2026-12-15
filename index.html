@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KAWAN — Katalog Wawasan &amp; Asisten Pengetahuan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F5135'/%3E%3Cpath d='M6.5 5.5L9.5 8L12.5 5.5V26C12.5 27.4 11.4 28.5 10 28.5H9C7.6 28.5 6.5 27.4 6.5 26V5.5Z' fill='%23fff'/%3E%3Ccircle cx='9.5' cy='12' r='2.1' fill='%231F5135'/%3E%3Ccircle cx='9.9' cy='11.7' r='.85' fill='%2386EFAC'/%3E%3Cpath d='M14.2 14.2L22.6 5.8C23.5 4.9 25 5.5 25 6.8V10.4C25 11.1 24.7 11.7 24.2 12.2L17.6 17.5L14.2 14.2Z' fill='%23fff'/%3E%3Cpath d='M13.8 15.1L16.8 16.5L13.8 17.9V15.1Z' fill='%2386EFAC'/%3E%3Cpath d='M15.2 18.2L19.4 16.4L24.8 25.1C25.5 26.2 24.7 27.8 23.3 27.8H20.4C19.6 27.8 18.9 27.4 18.5 26.7L15.2 18.2Z' fill='%23fff' fill-opacity='.88'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1636,6 +1637,243 @@ body[data-theme="dark"] .notif-badge { color: #191011; }
 }
 .read-confirm-done { color: var(--green); background: var(--green-bg); border-color: var(--green); }
 
+/* ===== K-OWL LOGO, REDESIGNED HEADER, PROFILE DROPDOWN & RECENT DOCS ===== */
+:root, body[data-theme="green"] {
+  --logo-eye-bg: #1F5135;
+  --logo-accent: #86EFAC;
+}
+body[data-theme="white"] {
+  --logo-eye-bg: #0F172A;
+  --logo-accent: #94A3B8;
+}
+body[data-theme="blue"] {
+  --logo-eye-bg: #1D4ED8;
+  --logo-accent: #93C5FD;
+}
+body[data-theme="dark"] {
+  --logo-eye-bg: #16211D;
+  --logo-accent: #FFFFFF;
+}
+
+.app-frame { overflow: visible; }
+.header { position: relative; z-index: 60; }
+.logo-mark {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+.login-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #FFFFFF;
+  border: none;
+}
+body[data-theme="dark"] .logo-mark,
+body[data-theme="dark"] .login-logo,
+body[data-theme="dark"] .chat-head-icon {
+  background: #16211D;
+  color: #4ADE80;
+  border: 1px solid #2F5947;
+}
+.chat-avatar {
+  --logo-eye-bg: var(--sage-pill);
+  --logo-accent: var(--primary);
+}
+body[data-theme="dark"] .chat-avatar {
+  --logo-eye-bg: #234235;
+  --logo-accent: #FFFFFF;
+}
+
+.header-search {
+  flex: 1 1 380px;
+  width: auto;
+  max-width: 640px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+.header-search input { font-size: 14px; }
+.header-search button { font-size: 13.5px; }
+
+.header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.header-actions {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.icon-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--sage-surface);
+}
+
+.profile-dropdown-wrap {
+  position: relative;
+}
+.profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--sage-bg);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.profile-trigger:hover {
+  border-color: var(--primary);
+  background: var(--sage-surface);
+}
+.profile-chevron {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.profile-trigger[aria-expanded="true"] .profile-chevron {
+  transform: rotate(180deg);
+}
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 248px;
+  max-width: calc(100vw - 24px);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  padding: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 120;
+  animation: kmFadeUp 0.16s ease;
+}
+.profile-dropdown.open { display: flex; }
+.dropdown-user-info {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+.dropdown-user-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.dropdown-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.dropdown-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.dropdown-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.dropdown-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--sage-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dropdown-theme-btn:hover {
+  border-color: var(--primary);
+}
+.dropdown-theme-btn.active {
+  border-color: var(--primary);
+  background: var(--sage-pill);
+  color: var(--primary);
+  font-weight: 700;
+}
+.theme-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  flex-shrink: 0;
+}
+.dropdown-divider {
+  height: 1px;
+  background: var(--border-light);
+}
+.dropdown-logout-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #F5C2C2;
+  background: var(--red-bg);
+  color: var(--red);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dropdown-logout-btn:hover {
+  filter: brightness(0.96);
+}
+
+.doc-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.doc-recent-card {
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rag-fulltext-details {
+  background: var(--sage-bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 768px) {
+  .header-search { flex: 1 0 100%; max-width: 100%; height: 42px; }
+  .header-search input { font-size: 16px; }
+  .header-right { gap: 6px; }
+  .header-actions { gap: 5px; }
+  .icon-btn { width: 32px; height: 32px; }
+  .profile-trigger { padding: 3px 6px; gap: 5px; }
+  .doc-recent-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.app-frame.mobile .header-search { flex: 1 0 100%; max-width: 100%; height: 42px; }
+.app-frame.mobile .header-search input { font-size: 16px; }
+.app-frame.mobile .header-right { gap: 6px; }
+.app-frame.mobile .header-actions { gap: 5px; }
+.app-frame.mobile .icon-btn { width: 32px; height: 32px; }
+.app-frame.mobile .profile-trigger { padding: 3px 6px; gap: 5px; }
+.app-frame.mobile .doc-recent-grid { grid-template-columns: minmax(0, 1fr); }
+
   </style>
 </head>
 <body>
@@ -1653,36 +1891,78 @@ body[data-theme="dark"] .notif-badge { color: #191011; }
     <!-- Fixed Header -->
     <header class="header">
       <div class="brand" onclick="KMApp.navigate('assistant', { mode: 'home' })">
-        <div class="logo-mark">K</div>
+        <div class="logo-mark" id="header-logo-mark">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M6.5 5.5L9.5 8L12.5 5.5V26C12.5 27.4 11.4 28.5 10 28.5H9C7.6 28.5 6.5 27.4 6.5 26V5.5Z" fill="currentColor"/>
+            <circle cx="9.5" cy="12" r="2.1" fill="var(--logo-eye-bg, #1F5135)"/>
+            <circle cx="9.9" cy="11.7" r="0.85" fill="var(--logo-accent, #86EFAC)"/>
+            <path d="M14.2 14.2L22.6 5.8C23.5 4.9 25 5.5 25 6.8V10.4C25 11.1 24.7 11.7 24.2 12.2L17.6 17.5L14.2 14.2Z" fill="currentColor" opacity="0.94"/>
+            <path d="M13.8 15.1L16.8 16.5L13.8 17.9V15.1Z" fill="var(--logo-accent, #86EFAC)"/>
+            <path d="M15.2 18.2L19.4 16.4L24.8 25.1C25.5 26.2 24.7 27.8 23.3 27.8H20.4C19.6 27.8 18.9 27.4 18.5 26.7L15.2 18.2Z" fill="currentColor" opacity="0.86"/>
+          </svg>
+        </div>
         <div class="brand-title">KAWAN</div>
       </div>
 
       <form class="header-search" onsubmit="KMApp.handleHeaderSearch(event)">
-        <span style="color:var(--muted);font-size:14px;">&#9906;</span>
+        <span style="color:var(--muted);font-size:15px;">&#9906;</span>
         <input id="header-search-input" type="text" placeholder="Cari SOP, aturan biaya, atau tanya KAWAN..." />
         <button type="submit">Cari</button>
       </form>
 
-      <div class="header-actions">
-        <div class="theme-switcher" role="group" aria-label="Pilih tema warna">
-          <button type="button" class="theme-dot" data-theme-btn="green" style="background:#1F5135;" title="Tema Hijau (Default)" onclick="KMApp.setTheme('green')"></button>
-          <button type="button" class="theme-dot" data-theme-btn="white" style="background:#FFFFFF;border-color:#CBD5E1;" title="Tema Putih Bersih" onclick="KMApp.setTheme('white')"></button>
-          <button type="button" class="theme-dot" data-theme-btn="blue" style="background:#1D4ED8;" title="Tema Biru Korporat" onclick="KMApp.setTheme('blue')"></button>
-          <button type="button" class="theme-dot" data-theme-btn="dark" style="background:#18241C;" title="Tema Gelap" onclick="KMApp.setTheme('dark')"></button>
+      <div class="header-right">
+        <div class="header-actions">
+          <button type="button" class="icon-btn" onclick="KMApp.openModal('glossary')" title="Glosarium Istilah Antarunit" aria-label="Glosarium Istilah">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" onclick="KMApp.openModal('guidelines')" title="Pedoman Penggunaan AI KAWAN" aria-label="Pedoman Penggunaan AI">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="header-notif-btn" onclick="KMApp.openModal('notifications')" title="Notifikasi perubahan unit Anda" aria-label="Notifikasi perubahan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-badge" id="header-notif-badge" style="display:none;">0</span>
+          </button>
         </div>
-        <button type="button" class="icon-btn" id="header-notif-btn" onclick="KMApp.openModal('notifications')" title="Notifikasi perubahan unit Anda" aria-label="Notifikasi perubahan">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span class="notif-badge" id="header-notif-badge" style="display:none;">0</span>
-        </button>
-      </div>
 
-      <div class="profile">
-        <div class="profile-text">
-          <div class="profile-name" id="header-user-name">Febriyana Nugraha</div>
-          <div class="profile-role" id="header-user-role">Staf Operasional</div>
+        <div class="profile-dropdown-wrap" id="profile-dropdown-wrap">
+          <button type="button" class="profile-trigger" id="profile-trigger-btn" onclick="KMApp.toggleProfileMenu(event)" aria-haspopup="true" aria-expanded="false">
+            <div class="profile-text">
+              <div class="profile-name" id="header-user-name">Febriyana Nugraha</div>
+              <div class="profile-role" id="header-user-role">Document Controller</div>
+            </div>
+            <div class="avatar" id="header-user-avatar">FN</div>
+            <svg class="profile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="profile-dropdown" id="profile-dropdown-menu" role="menu">
+            <div class="dropdown-user-info">
+              <div class="dropdown-user-name" id="dropdown-user-name">Febriyana Nugraha</div>
+              <div class="text-xs muted" id="dropdown-user-division">Operasional &amp; Layanan</div>
+              <div style="margin-top:6px;"><span class="badge badge-green" id="dropdown-user-role-badge">Document Controller</span></div>
+            </div>
+            <div class="dropdown-section">
+              <div class="dropdown-label">Tema Tampilan</div>
+              <div class="dropdown-theme-grid">
+                <button type="button" class="dropdown-theme-btn" data-theme-btn="green" onclick="KMApp.setTheme('green')">
+                  <span class="theme-swatch" style="background:#1F5135;"></span>Hijau
+                </button>
+                <button type="button" class="dropdown-theme-btn" data-theme-btn="white" onclick="KMApp.setTheme('white')">
+                  <span class="theme-swatch" style="background:#FFFFFF;border-color:#CBD5E1;"></span>Putih
+                </button>
+                <button type="button" class="dropdown-theme-btn" data-theme-btn="blue" onclick="KMApp.setTheme('blue')">
+                  <span class="theme-swatch" style="background:#1D4ED8;"></span>Biru
+                </button>
+                <button type="button" class="dropdown-theme-btn" data-theme-btn="dark" onclick="KMApp.setTheme('dark')">
+                  <span class="theme-swatch" style="background:#18241C;"></span>Gelap
+                </button>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-logout-btn" onclick="KMApp.logout()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Keluar &amp; Ganti Akun</span>
+            </button>
+          </div>
         </div>
-        <div class="avatar" id="header-user-avatar">FN</div>
-        <button type="button" class="logout-btn" onclick="KMApp.logout()" title="Keluar &amp; ganti akun">Keluar</button>
       </div>
     </header>
 
@@ -1699,16 +1979,6 @@ body[data-theme="dark"] .notif-badge { color: #191011; }
 
         <div class="nav-label">MENU UTAMA</div>
         <div id="sidebar-nav" style="display:flex;flex-direction:column;gap:4px;"></div>
-
-        <div class="sidebar-footer">
-          <div style="font-weight:600;color:var(--text);">Butuh bantuan cepat?</div>
-          <div>PIC Prosedur SDM: <strong>Rina</strong></div>
-          <button class="btn btn-secondary btn-sm btn-full" onclick="KMApp.openModal('pic', { context: 'Pertanyaan Umum Operasional' })">Hubungi PIC</button>
-          <div style="display:flex;gap:6px;margin-top:2px;">
-            <button class="btn btn-soft btn-sm" style="flex:1;font-size:11px;padding:5px 6px;" onclick="KMApp.openModal('guidelines')">Pedoman AI</button>
-            <button class="btn btn-soft btn-sm" style="flex:1;font-size:11px;padding:5px 6px;" onclick="KMApp.openModal('glossary')">Glosarium</button>
-          </div>
-        </div>
       </aside>
 
       <div class="main-outer">
@@ -1726,51 +1996,79 @@ body[data-theme="dark"] .notif-badge { color: #191011; }
 // Centralized fictional Indonesian dataset & scenario definitions
 // Namespace: window.KMData
 window.KMData = {
+  // Varian B: K-Owl Sayap Geometris (brand mark SVG reusable across login, header, chat)
+  brandIconSvg: function (size) {
+    var s = size || 22;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 32 32" fill="none" aria-hidden="true">' +
+      '<path d="M6.5 5.5L9.5 8L12.5 5.5V26C12.5 27.4 11.4 28.5 10 28.5H9C7.6 28.5 6.5 27.4 6.5 26V5.5Z" fill="currentColor"/>' +
+      '<circle cx="9.5" cy="12" r="2.1" fill="var(--logo-eye-bg, #1F5135)"/>' +
+      '<circle cx="9.9" cy="11.7" r="0.85" fill="var(--logo-accent, #86EFAC)"/>' +
+      '<path d="M14.2 14.2L22.6 5.8C23.5 4.9 25 5.5 25 6.8V10.4C25 11.1 24.7 11.7 24.2 12.2L17.6 17.5L14.2 14.2Z" fill="currentColor" opacity="0.94"/>' +
+      '<path d="M13.8 15.1L16.8 16.5L13.8 17.9V15.1Z" fill="var(--logo-accent, #86EFAC)"/>' +
+      '<path d="M15.2 18.2L19.4 16.4L24.8 25.1C25.5 26.2 24.7 27.8 23.3 27.8H20.4C19.6 27.8 18.9 27.4 18.5 26.7L15.2 18.2Z" fill="currentColor" opacity="0.86"/>' +
+    '</svg>';
+  },
+
   users: {
     febriyana: {
       username: "febriyana",
       password: "febriyana",
       name: "Febriyana Nugraha",
       initials: "FN",
-      role: "Staf Operasional",
+      role: "Document Controller",
+      canManageDocs: true,
       division: "Operasional & Layanan",
-      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+      accessLevel: "Document Controller — Akses Kelola, Review & Terbitkan Dokumen"
+    },
+    rina: {
+      username: "rina",
+      password: "rina",
+      name: "Rina Pratiwi",
+      initials: "RP",
+      role: "Document Controller",
+      canManageDocs: true,
+      division: "Divisi SDM",
+      accessLevel: "Document Controller — PIC Prosedur SDM & Kelola Dokumen"
     },
     nanang: {
       username: "nanang",
       password: "nanang",
       name: "Nanang Wahyu",
       initials: "NW",
-      role: "Staf Operasional",
+      role: "Pegawai (Visitor)",
+      canManageDocs: false,
       division: "Operasional & Layanan",
-      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+      accessLevel: "Pegawai Tetap (Visitor) — Akses Baca Dokumen Resmi & Tanya KAWAN"
     },
     rizkyananda: {
       username: "rizkyananda",
       password: "rizkyananda",
       name: "M Rizky Ananda",
       initials: "MR",
-      role: "Staf Operasional",
+      role: "Pegawai (Visitor)",
+      canManageDocs: false,
       division: "Operasional & Layanan",
-      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+      accessLevel: "Pegawai Tetap (Visitor) — Akses Baca Dokumen Resmi & Tanya KAWAN"
     },
     revano: {
       username: "revano",
       password: "revano",
       name: "Revano Estevan",
       initials: "RE",
-      role: "Staf Operasional",
+      role: "Pegawai (Visitor)",
+      canManageDocs: false,
       division: "Operasional & Layanan",
-      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+      accessLevel: "Pegawai Tetap (Visitor) — Akses Baca Dokumen Resmi & Tanya KAWAN"
     },
     rizharinaldy: {
       username: "rizharinaldy",
       password: "rizharinaldy",
       name: "Rizha Rinaldy",
       initials: "RR",
-      role: "Staf Operasional",
+      role: "Pegawai (Visitor)",
+      canManageDocs: false,
       division: "Operasional & Layanan",
-      accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+      accessLevel: "Pegawai Tetap (Visitor) — Akses Baca Dokumen Resmi & Tanya KAWAN"
     }
   },
 
@@ -1778,9 +2076,10 @@ window.KMData = {
     username: "febriyana",
     name: "Febriyana Nugraha",
     initials: "FN",
-    role: "Staf Operasional",
+    role: "Document Controller",
+    canManageDocs: true,
     division: "Operasional & Layanan",
-    accessLevel: "Pegawai Tetap — Akses Dokumen Internal Umum & SDM"
+    accessLevel: "Document Controller — Akses Kelola, Review & Terbitkan Dokumen"
   },
 
   scenarios: [
@@ -2606,6 +2905,7 @@ window.KMData = {
       owner: ownerMatch ? ownerMatch[1].trim() : "Divisi SDM",
       effectiveDate: formatTodayId(),
       summary: summary,
+      rawText: normalized,
       chunks: chunks
     };
   }
@@ -2653,7 +2953,10 @@ window.KMData = {
 
   function publishDraft(draft) {
     var docs = getPublishedDocs();
-    var validChunks = (draft.chunks || [])
+    var sourceChunks = (draft.rawText && String(draft.rawText).trim().length > 20)
+      ? splitIntoChunks(draft.rawText)
+      : (draft.chunks || []);
+    var validChunks = sourceChunks
       .filter(function (c) { return String(c.text || "").trim().length > 0; })
       .map(function (c, idx) {
         var heading = String(c.heading || ("Bagian " + (idx + 1))).trim();
@@ -2979,6 +3282,7 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
   // ===== LAYAR 1: BERANDA PENCARIAN (HOME) =====
   if (mode === "home") {
     const publishedDocs = window.KMRag ? window.KMRag.getPublishedDocs() : [];
+    const isController = Boolean(app && app.isDocController && app.isDocController());
     const uploadedChipsHtml = publishedDocs.slice(0, 2).map(function (doc) {
       const qSample = (doc.sampleQuestions && doc.sampleQuestions[0])
         ? doc.sampleQuestions[0]
@@ -2987,6 +3291,96 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
         <button type="button" class="chip" data-action="ask-uploaded" onclick="KMApp.askAssistant(${escapeHtml(JSON.stringify(qSample))})">
           &#10024; ${escapeHtml(doc.title)}
         </button>
+      `;
+    }).join("");
+
+    // Build Recent Published Documents list (max 4, role-aware)
+    const recentItems = [];
+    publishedDocs.forEach(function (doc) {
+      recentItems.push({
+        id: doc.id,
+        title: doc.title,
+        jenis: doc.jenis || "Prosedur",
+        versionLabel: doc.versionLabel,
+        date: doc.effectiveDate,
+        owner: doc.owner,
+        status: doc.status || "Berlaku",
+        isNew: true,
+        openJs: "KMApp.navigate('detail', { docId: '" + escapeHtml(doc.id) + "' })",
+        askJs: "KMApp.askAboutPublishedDoc('" + escapeHtml(doc.id) + "')"
+      });
+    });
+
+    const builtInRecent = [
+      {
+        title: "SOP Perjalanan Dinas",
+        jenis: "Prosedur",
+        versionLabel: "Versi 3.0",
+        date: "12 Maret 2026",
+        owner: "Divisi SDM",
+        status: "Berlaku",
+        isNew: false,
+        openJs: "KMApp.navigate('detail', { version: '3.0' })",
+        askJs: "KMApp.askAssistant('Berapa batas biaya penginapan untuk perjalanan dinas luar kota?')"
+      },
+      {
+        title: "Templat SPPD",
+        jenis: "Templat",
+        versionLabel: "Versi 2.1",
+        date: "5 Februari 2026",
+        owner: "Divisi SDM",
+        status: "Berlaku",
+        isNew: false,
+        openJs: "KMApp.openModal('download', { title: 'Templat SPPD (Versi 2.1)' })",
+        askJs: "KMApp.askAssistant('Apa syarat berkas dan batas waktu klaim SPPD?')"
+      },
+      {
+        title: "Aturan Biaya Perjalanan",
+        jenis: "Peraturan",
+        versionLabel: "Versi 1.4",
+        date: "20 Januari 2026",
+        owner: "Divisi Keuangan",
+        status: "Berlaku",
+        isNew: false,
+        openJs: "KMApp.navigate('detail', { version: '3.0' })",
+        askJs: "KMApp.askAssistant('Berapa uang makan harian perjalanan dinas?')"
+      },
+      {
+        title: "Aturan Cuti Pegawai",
+        jenis: "Peraturan",
+        versionLabel: "Versi 2.0",
+        date: "20 Januari 2026",
+        owner: "Divisi SDM",
+        status: "Berlaku",
+        isNew: false,
+        openJs: "KMApp.navigate('changes', { sub: 'list' })",
+        askJs: "KMApp.askAssistant('Apa syarat pengajuan cuti menikah bagi pegawai?')"
+      }
+    ];
+
+    builtInRecent.forEach(function (b) {
+      if (recentItems.length < 4) recentItems.push(b);
+    });
+
+    const recentCardsHtml = recentItems.slice(0, 4).map(function (item) {
+      return `
+        <div class="card doc-recent-card">
+          <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <span class="badge badge-green"><span class="b-dot"></span>${escapeHtml(item.status)}</span>
+                ${item.isNew ? '<span class="badge badge-blue">Baru diterbitkan</span>' : '<span class="badge badge-gray">' + escapeHtml(item.jenis) + '</span>'}
+              </div>
+              <span class="text-xs subtle">${escapeHtml(item.versionLabel)}</span>
+            </div>
+            <div style="font-weight:600; font-size:14px; color:var(--text);">${escapeHtml(item.title)}</div>
+            <div class="text-xs muted">${escapeHtml(item.owner)} &bull; ${escapeHtml(item.date)}</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:4px;">
+            <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="${item.openJs}">Buka</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="${item.askJs}">Tanya KAWAN</button>
+          </div>
+        </div>
       `;
     }).join("");
 
@@ -3016,15 +3410,9 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
           </button>
           ${uploadedChipsHtml}
         </div>
-        <div class="text-xs muted" style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px;">
-          <span style="display:inline-flex; align-items:center; gap:5px;">
-            <span style="color:var(--green); font-weight:700;">&#10003;</span>
-            <span>Jawaban hanya berasal dari dokumen resmi yang berlaku.</span>
-          </span>
-          <span style="opacity:0.4;">|</span>
-          <button type="button" onclick="KMApp.openModal('guidelines')" style="background:none;border:none;padding:0;font:inherit;color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline;">Pedoman AI</button>
-          <button type="button" onclick="KMApp.openModal('glossary')" style="background:none;border:none;padding:0;font:inherit;color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline;">Glosarium Istilah</button>
-          <button type="button" onclick="KMApp.openModal('faq')" style="background:none;border:none;padding:0;font:inherit;color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline;">FAQ Tervalidasi</button>
+        <div class="text-xs muted" style="display:flex; align-items:center; justify-content:center; gap:6px;">
+          <span style="color:var(--green); font-weight:700;">&#10003;</span>
+          <span>Jawaban hanya berasal dari dokumen resmi yang berlaku.</span>
         </div>
       </div>
 
@@ -3068,10 +3456,31 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
             </div>
             <div>
               <h3>Apa yang Berubah</h3>
-              <p class="text-xs muted" style="margin-top:4px;">3 pembaruan terbaru &amp; ringkasan perubahan 1 halaman.</p>
+              <p class="text-xs muted" style="margin-top:4px;">Pembaruan terbaru &amp; ringkasan perubahan 1 halaman.</p>
             </div>
-            <div class="text-xs" style="font-weight:600; color:var(--primary);">Cek 3 pembaruan &rarr;</div>
+            <div class="text-xs" style="font-weight:600; color:var(--primary);">Cek pembaruan &rarr;</div>
           </button>
+        </div>
+      </div>
+
+      <div style="margin-top:4px; padding-top:18px; border-top:1px solid var(--border-light); display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="text-xs" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted);">
+              ${isController ? "Dokumen Terbaru Diterbitkan (Document Controller)" : "Dokumen Terbaru untuk Unit Anda"}
+            </div>
+            <div class="text-xs muted" style="margin-top:2px;">
+              ${isController ? "Menampilkan dokumen terbitan aktif lintas unit yang siap diakses pegawai." : "Menampilkan dokumen berstatus Berlaku sesuai hak akses " + escapeHtml(user.division || "unit Anda") + "."}
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            ${isController ? '<button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen</button>' : ''}
+            <button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate('catalog', { sub: 'home' })">Lihat semua &rarr;</button>
+          </div>
+        </div>
+
+        <div class="doc-recent-grid">
+          ${recentCardsHtml}
         </div>
       </div>
     `;
@@ -3236,7 +3645,10 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
         { label: "Contoh Pengajuan SPPD", action: "open-example" }
       ];
 
-  const relatedHtml = relatedItems.map(function (item) {
+  const canUpload = Boolean(app && app.isDocController && app.isDocController());
+  const relatedHtml = relatedItems
+    .filter(function (item) { return canUpload || item.action !== "open-upload"; })
+    .map(function (item) {
     let onclickAttr = "KMApp.openModal('example')";
     if (item.action === "open-published-doc" && item.docId) {
       onclickAttr = "KMApp.navigate('detail', { docId: '" + escapeHtml(item.docId) + "' })";
@@ -3332,9 +3744,10 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
       `
       : "";
 
+    const brandMiniSvg = (data.brandIconSvg ? data.brandIconSvg(16) : "K");
     return `
       <div class="chat-msg chat-msg-ai">
-        <div class="chat-avatar" aria-hidden="true">K</div>
+        <div class="chat-avatar" aria-hidden="true">${brandMiniSvg}</div>
         <div class="chat-bubble chat-bubble-ai ${isGrounded ? "" : "chat-bubble-warn"}">
           <div class="chat-meta-row">
             <span class="chat-sender">KAWAN</span>
@@ -3351,7 +3764,7 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
   const thinkingHtml = isThinking
     ? `
       <div class="chat-msg chat-msg-ai">
-        <div class="chat-avatar" aria-hidden="true">K</div>
+        <div class="chat-avatar" aria-hidden="true">${data.brandIconSvg ? data.brandIconSvg(16) : "K"}</div>
         <div class="chat-bubble chat-bubble-ai chat-thinking">
           <span class="chat-dots" aria-hidden="true"><span></span><span></span><span></span></span>
           <span class="text-xs muted">KAWAN menelusuri dokumen resmi...</span>
@@ -3427,7 +3840,7 @@ window.KMViews.renderTanyaAsisten = function (state, app) {
         <section class="card chat-followup-card" aria-label="Chat Lanjutan dengan KAWAN">
           <div class="chat-card-head">
             <div class="chat-card-title-wrap">
-              <div class="chat-head-icon" aria-hidden="true">K</div>
+              <div class="chat-head-icon" aria-hidden="true">${data.brandIconSvg ? data.brandIconSvg(20) : "K"}</div>
               <div>
                 <h3 style="font-size:15px;">Lanjutkan percakapan dengan KAWAN</h3>
                 <div class="text-xs muted">Konteks aktif: <strong>${escapeHtml(topicLabel)}</strong></div>
@@ -3544,7 +3957,7 @@ window.KMViews.renderDetailDokumen = function (state, app) {
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
               <span class="badge badge-gray" style="font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">${esc(customDoc.docNumber)}</span>
               <span class="badge badge-green"><span class="b-dot"></span>${esc(customDoc.status || "Berlaku")}</span>
-              <span class="badge badge-blue">Terindeks RAG (${(customDoc.chunks || []).length} bagian)</span>
+              <span class="badge badge-blue">Aktif di KAWAN</span>
             </div>
             <h1>${esc(customDoc.title)}</h1>
             <div class="text-sm muted">
@@ -3574,20 +3987,18 @@ window.KMViews.renderDetailDokumen = function (state, app) {
                 <button type="button" class="btn btn-primary btn-sm" onclick="KMApp.askAboutPublishedDoc('${esc(customDoc.id)}')">
                   Tanya KAWAN Sekarang &rarr;
                 </button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate('upload')">
-                  Kelola Dokumen
-                </button>
+                ${(app && app.isDocController && app.isDocController()) ? '<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.navigate(\'upload\')">Kelola Dokumen</button>' : ''}
               </div>
             </div>
           </div>
         </div>
 
-        <aside class="timeline-panel" aria-label="Status Indeks RAG">
+        <aside class="timeline-panel" aria-label="Riwayat Dokumen">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-            <h2>Riwayat &amp; Indeks</h2>
+            <h2>Riwayat Versi</h2>
             <span class="badge badge-green">Aktif</span>
           </div>
-          <p class="text-xs muted">Dokumen ini telah lolos review ekstraksi dan aktif digunakan sebagai rujukan KAWAN.</p>
+          <p class="text-xs muted">Dokumen ini telah ditinjau Document Controller dan aktif digunakan sebagai rujukan KAWAN.</p>
           <div class="tl-item">
             <div class="tl-rail"><span class="tl-dot" style="background:#2E7D32;"></span></div>
             <div class="tl-card active-current">
@@ -3596,7 +4007,7 @@ window.KMViews.renderDetailDokumen = function (state, app) {
                 <span class="badge badge-green"><span class="b-dot"></span>Berlaku</span>
               </div>
               <div class="text-xs subtle">${esc(customDoc.effectiveDate)}</div>
-              <div class="text-xs" style="color:var(--text); margin-top:2px;">Diterbitkan via Kurator Dokumen (${(customDoc.chunks || []).length} chunk RAG).</div>
+              <div class="text-xs" style="color:var(--text); margin-top:2px;">Diterbitkan oleh Document Controller.</div>
             </div>
           </div>
         </aside>
@@ -3940,7 +4351,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       periodDays: 0,
       status: 'Baru',
       badgeClass: 'badge-green',
-      versionTransition: d.versionLabel + ' (Terindeks RAG)',
+      versionTransition: d.versionLabel + ' (Dokumen Baru)',
       effectiveDate: d.effectiveDate,
       summary: d.summary || 'Dokumen baru diterbitkan dan langsung aktif di Katalog & Tanya KAWAN.',
       primary: true
@@ -4131,11 +4542,12 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
         '</button>';
     }).join("");
 
+    var isController = Boolean(window.KMApp && window.KMApp.isDocController && window.KMApp.isDocController());
     return '' +
       '<div class="hero-box">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
           '<span class="badge badge-green"><span class="b-dot"></span>Katalog Tugas</span>' +
-          '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen Baru</button>' +
+          (isController ? '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen Baru</button>' : '') +
         '</div>' +
         '<h1>Katalog Rujukan</h1>' +
         '<p class="muted">Pilih jenis tugas Anda untuk melihat dokumen resmi yang terkait.</p>' +
@@ -4273,8 +4685,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           '</div>' +
           '<div style="display:flex;flex-direction:column;gap:8px;">' +
             '<button type="button" class="btn btn-primary btn-full" onclick="KMApp.openModal(\'pic\', { context: \'' + catObj.title + '\' })">Hubungi PIC</button>' +
-            '<button type="button" class="btn btn-soft btn-full" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen Baru</button>' +
-            '<button type="button" class="btn btn-secondary btn-full" onclick="KMApp.openModal(\'faq\')">Lihat FAQ terkait</button>' +
+            ((window.KMApp && window.KMApp.isDocController && window.KMApp.isDocController()) ? '<button type="button" class="btn btn-soft btn-full" onclick="KMApp.navigate(\'upload\')">+ Unggah Dokumen Baru</button>' : '') +
+            '<button type="button" class="btn btn-secondary btn-full" onclick="KMApp.navigate(\'faq\')">Lihat FAQ Tervalidasi</button>' +
           '</div>' +
         '</aside>' +
       '</div>';
@@ -4291,7 +4703,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
 
 // ===== views/kelola-dokumen.js =====
-// Halaman 5: Unggah & Kelola Dokumen (Mini-RAG Pipeline: Unggah -> Review Ekstraksi -> Publish)
+// Halaman 5: Unggah & Kelola Dokumen (Khusus Document Controller)
+// Alur bisnis sederhana: 1. Unggah -> 2. Review & Ringkasan -> 3. Terbit & Aktif di KAWAN
 // Namespace: window.KMViews.renderKelolaDokumen
 (function () {
   window.KMViews = window.KMViews || {};
@@ -4316,8 +4729,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
   function renderStepper(activeStep) {
     var steps = [
       { num: 1, label: "1. Unggah Dokumen" },
-      { num: 2, label: "2. Review Ekstraksi & Chunk" },
-      { num: 3, label: "3. Terbit & Aktif di KAWAN" }
+      { num: 2, label: "2. Review & Ringkasan" },
+      { num: 3, label: "3. Terbit di KAWAN" }
     ];
     return '<div class="rag-stepper">' +
       steps.map(function (st) {
@@ -4337,18 +4750,17 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
   function renderPublishedList(publishedDocs) {
     if (!publishedDocs.length) {
       return '<div class="card" style="padding:16px; background:var(--sage-bg); display:flex; flex-direction:column; gap:6px;">' +
-        '<div style="font-weight:600; font-size:14px;">Dokumen Terbitan Sesi Ini (0)</div>' +
-        '<div class="text-xs muted">Belum ada dokumen tambahan yang diterbitkan. Unggah file PDF/DOCX/TXT atau pilih dokumen sampel di atas untuk langsung mencoba alur RAG KAWAN.</div>' +
+        '<div style="font-weight:600; font-size:14px;">Dokumen Terbitan Terbaru (0)</div>' +
+        '<div class="text-xs muted">Belum ada dokumen tambahan yang diterbitkan. Unggah file PDF/DOCX/TXT atau pilih dokumen sampel di atas agar langsung tampil di Beranda, Katalog, dan dapat ditanyakan ke KAWAN.</div>' +
       '</div>';
     }
 
     var rowsHtml = publishedDocs.map(function (doc) {
-      var chunkCount = (doc.chunks || []).length;
       return '<div class="card rag-pub-item">' +
         '<div style="display:flex; flex-direction:column; gap:5px; flex:1; min-width:0;">' +
           '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
             '<strong style="font-size:14px; color:var(--text);">' + esc(doc.title) + '</strong>' +
-            '<span class="badge badge-green"><span class="b-dot"></span>Terindeks RAG (' + chunkCount + ' bagian)</span>' +
+            '<span class="badge badge-green"><span class="b-dot"></span>Aktif di KAWAN</span>' +
             '<span class="badge badge-gray">' + esc(getCategoryTitle(doc.categoryId)) + '</span>' +
           '</div>' +
           '<div class="text-xs muted">' + esc(doc.docNumber) + ' &bull; ' + esc(doc.versionLabel) + ' &bull; ' + esc(doc.owner) + ' &bull; ' + esc(doc.effectiveDate) + '</div>' +
@@ -4364,13 +4776,22 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     return '<div style="display:flex; flex-direction:column; gap:10px;">' +
       '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
         '<h3>Dokumen Terbitan Aktif (' + publishedDocs.length + ')</h3>' +
-        '<span class="text-xs muted">Otomatis tersedia di Katalog Rujukan, Apa yang Berubah &amp; Tanya KAWAN</span>' +
+        '<span class="text-xs muted">Otomatis tersedia di Beranda, Katalog Rujukan, Apa yang Berubah &amp; Tanya KAWAN</span>' +
       '</div>' +
       rowsHtml +
     '</div>';
   }
 
-  window.KMViews.renderKelolaDokumen = function (state) {
+  window.KMViews.renderKelolaDokumen = function (state, app) {
+    if (app && app.isDocController && !app.isDocController()) {
+      return '<div class="card" style="padding:24px; display:flex; flex-direction:column; gap:12px;">' +
+        '<span class="badge badge-amber" style="align-self:flex-start;"><span class="b-dot"></span>Akses Terbatas</span>' +
+        '<h2>Khusus Document Controller</h2>' +
+        '<p class="text-sm muted">Akun Anda terdaftar sebagai Pegawai (Visitor) dengan hak akses baca. Untuk memperbarui atau menerbitkan dokumen resmi, hubungi Document Controller atau PIC unit terkait.</p>' +
+        '<div><button type="button" class="btn btn-primary btn-sm" onclick="KMApp.navigate(\'assistant\', { mode: \'home\' })">Kembali ke Beranda</button></div>' +
+      '</div>';
+    }
+
     var cur = (state && state.curator) || { step: 1, loading: false, loadingMsg: "", error: "", pasteText: "", draft: null, lastPublishedId: null };
     var publishedDocs = window.KMRag ? window.KMRag.getPublishedDocs() : [];
     var categories = (window.KMData && window.KMData.catalogCategories) || [];
@@ -4384,9 +4805,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
             '<div>' +
               '<h3>Langkah 1: Unggah atau Pilih Sumber Dokumen</h3>' +
-              '<p class="text-xs muted" style="margin-top:2px;">Mendukung .pdf (berbasis teks), .docx, .txt, .md dengan lazy-load parser (0 KB saat idle).</p>' +
+              '<p class="text-xs muted" style="margin-top:2px;">Mendukung file .pdf (berbasis teks), .docx, .txt, dan .md.</p>' +
             '</div>' +
-            '<span class="badge badge-blue">Lazy-Load PDF &amp; DOCX</span>' +
+            '<span class="badge badge-green">Akses Document Controller</span>' +
           '</div>' +
 
           (cur.error ? '<div class="login-error">' + esc(cur.error) + '</div>' : '') +
@@ -4394,14 +4815,14 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           (cur.loading
             ? '<div class="rag-loading-box">' +
                 '<div class="login-spinner" style="width:32px;height:32px;"></div>' +
-                '<div style="font-size:14px; font-weight:600; color:var(--text);">' + esc(cur.loadingMsg || "Mengekstrak dokumen...") + '</div>' +
-                '<div class="text-xs muted">Memecah isi dokumen menjadi potongan pengetahuan (chunks) untuk indeks KAWAN.</div>' +
+                '<div style="font-size:14px; font-weight:600; color:var(--text);">' + esc(cur.loadingMsg || "Membaca & merangkum dokumen...") + '</div>' +
+                '<div class="text-xs muted">Menyiapkan ringkasan dokumen dan indeks pencarian KAWAN secara otomatis.</div>' +
               '</div>'
             : '<label class="rag-dropzone" for="curator-file-input">' +
                 '<input id="curator-file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,.json" onchange="KMApp.handleCuratorFile(this)" style="display:none;" />' +
                 '<div class="rag-drop-icon" aria-hidden="true">&#128196;</div>' +
                 '<div style="font-weight:600; color:var(--primary); font-size:14px;">Pilih File Dokumen (PDF, DOCX, TXT, MD)</div>' +
-                '<div class="text-xs muted">Klik untuk memilih file dari perangkat atau iPhone Anda</div>' +
+                '<div class="text-xs muted">Klik untuk memilih file dari komputer atau iPhone Anda</div>' +
               '</label>' +
 
               '<div style="display:flex; flex-direction:column; gap:8px;">' +
@@ -4415,17 +4836,17 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
               '<div style="border-top:1px solid var(--border-light); padding-top:14px; display:flex; flex-direction:column; gap:10px;">' +
                 '<div class="form-field">' +
                   '<label for="curator-paste-input">Atau tempel (paste) teks dokumen langsung di sini</label>' +
-                  '<textarea id="curator-paste-input" rows="5" placeholder="Tempel isi SOP / kebijakan internal (pisahkan tiap pasal atau bagian dengan baris kosong)...">' + esc(cur.pasteText || "") + '</textarea>' +
+                  '<textarea id="curator-paste-input" rows="5" placeholder="Tempel isi SOP / kebijakan internal di sini...">' + esc(cur.pasteText || "") + '</textarea>' +
                 '</div>' +
                 '<div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;">' +
-                  '<button type="button" class="btn btn-primary" onclick="KMApp.extractFromPaste()">Ekstrak &amp; Review Teks &rarr;</button>' +
+                  '<button type="button" class="btn btn-primary" onclick="KMApp.extractFromPaste()">Proses &amp; Review Ringkasan &rarr;</button>' +
                 '</div>' +
               '</div>'
           ) +
         '</div>';
     }
 
-    // ===== STEP 2: REVIEW EKSTRAKSI & CHUNKING =====
+    // ===== STEP 2: REVIEW METADATA & SATU RINGKASAN BISNIS =====
     if (cur.step === 2 && cur.draft) {
       var d = cur.draft;
       var catOptions = categories.map(function (c) {
@@ -4437,36 +4858,20 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
         return '<option value="' + esc(j) + '" ' + (d.jenis === j ? "selected" : "") + '>' + esc(j) + '</option>';
       }).join("");
 
-      var chunksHtml = (d.chunks || []).map(function (ch, idx) {
-        var kwBadges = (ch.keywords || []).slice(0, 4).map(function (k) {
-          return '<span class="badge badge-gray">#' + esc(k) + '</span>';
-        }).join("");
-
-        return '<div class="rag-chunk-card">' +
-          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
-            '<span class="badge badge-green">Chunk #' + (idx + 1) + '</span>' +
-            '<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.removeDraftChunk(' + idx + ')">Hapus bagian</button>' +
-          '</div>' +
-          '<div class="form-field">' +
-            '<label>Judul Bagian / Pasal</label>' +
-            '<input type="text" value="' + esc(ch.heading) + '" onchange="KMApp.updateDraftChunk(' + idx + ', \'heading\', this.value)" />' +
-          '</div>' +
-          '<div class="form-field">' +
-            '<label>Teks Potongan Pengetahuan (Diindeks ke KAWAN)</label>' +
-            '<textarea rows="3" onchange="KMApp.updateDraftChunk(' + idx + ', \'text\', this.value)">' + esc(ch.text) + '</textarea>' +
-          '</div>' +
-          (kwBadges ? '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"><span class="text-xs muted">Kata kunci:</span>' + kwBadges + '</div>' : '') +
-        '</div>';
+      var sectionCount = (d.chunks || []).length || 1;
+      var autoSummaryText = d.summary || "";
+      var keyPointsHtml = (d.chunks || []).slice(0, 4).map(function (ch) {
+        return '<li><strong>' + esc(ch.heading) + '</strong></li>';
       }).join("");
 
       stepContent = '' +
         '<div class="card" style="display:flex; flex-direction:column; gap:16px;">' +
           '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border-light);">' +
             '<div>' +
-              '<h3>Langkah 2: Review Hasil Ekstraksi &amp; Potongan RAG</h3>' +
-              '<p class="text-xs muted" style="margin-top:2px;">Sumber: <strong>' + esc(d.sourceFile) + '</strong> &bull; Periksa metadata &amp; isi sebelum diterbitkan.</p>' +
+              '<h3>Langkah 2: Review &amp; Ringkasan Dokumen</h3>' +
+              '<p class="text-xs muted" style="margin-top:2px;">Sumber: <strong>' + esc(d.sourceFile) + '</strong> &bull; Periksa informasi utama sebelum diterbitkan.</p>' +
             '</div>' +
-            '<span class="badge badge-amber">Menunggu Review Kurator</span>' +
+            '<span class="badge badge-amber">Menunggu Persetujuan</span>' +
           '</div>' +
 
           '<div class="grid-2">' +
@@ -4497,24 +4902,26 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           '</div>' +
 
           '<div class="form-field">' +
-            '<label>Ringkasan Singkat (Ditampilkan di Katalog &amp; Apa yang Berubah)</label>' +
-            '<textarea rows="2" onchange="KMApp.updateDraftField(\'summary\', this.value)">' + esc(d.summary) + '</textarea>' +
+            '<label>Ringkasan Isi Dokumen (Ditampilkan di Beranda, Katalog &amp; Apa yang Berubah)</label>' +
+            '<textarea rows="3" onchange="KMApp.updateDraftField(\'summary\', this.value)">' + esc(autoSummaryText) + '</textarea>' +
           '</div>' +
 
-          '<div style="display:flex; flex-direction:column; gap:10px; padding-top:8px; border-top:1px solid var(--border-light);">' +
-            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">' +
-              '<div>' +
-                '<h3 style="font-size:14px;">Potongan Pengetahuan / RAG Chunks (' + (d.chunks || []).length + ')</h3>' +
-                '<div class="text-xs muted">Setiap chunk akan menjadi rujukan sitasi saat pegawai bertanya ke KAWAN.</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.addDraftChunk()">+ Tambah Bagian</button>' +
-            '</div>' +
-            chunksHtml +
+          '<div class="banner-sage" style="flex-direction:column; align-items:flex-start; gap:6px;">' +
+            '<div style="font-weight:600; font-size:13px;">&#10003; Siap diindeks otomatis ke Asisten KAWAN (' + sectionCount + ' pokok bahasan terdeteksi)</div>' +
+            (keyPointsHtml ? '<ul style="padding-left:18px; font-size:12px; display:flex; flex-direction:column; gap:2px; margin:0;">' + keyPointsHtml + '</ul>' : '') +
+            '<div class="text-xs muted">Pemecahan pasal untuk pencarian &amp; sitasi KAWAN diproses otomatis di belakang layar saat dokumen diterbitkan.</div>' +
           '</div>' +
+
+          '<details class="rag-fulltext-details">' +
+            '<summary class="text-xs" style="font-weight:600; color:var(--primary); cursor:pointer;">Lihat / edit teks lengkap hasil ekstraksi (opsional)</summary>' +
+            '<div class="form-field" style="margin-top:10px;">' +
+              '<textarea rows="7" onchange="KMApp.updateDraftField(\'rawText\', this.value)">' + esc(d.rawText || (d.chunks || []).map(function (c) { return c.heading + "\n" + c.text; }).join("\n\n")) + '</textarea>' +
+            '</div>' +
+          '</details>' +
 
           '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding-top:12px; border-top:1px solid var(--border-light);">' +
             '<button type="button" class="btn btn-secondary" onclick="KMApp.resetCuratorStep()">&larr; Ganti Dokumen</button>' +
-            '<button type="button" class="btn btn-primary" onclick="KMApp.publishCuratorDraft()">Terbitkan ke Katalog &amp; Indeks KAWAN &#10003;</button>' +
+            '<button type="button" class="btn btn-primary" onclick="KMApp.publishCuratorDraft()">Terbitkan ke Katalog &amp; KAWAN &#10003;</button>' +
           '</div>' +
         '</div>';
     }
@@ -4531,9 +4938,9 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
           '<div style="display:flex; align-items:center; gap:12px;">' +
             '<div class="login-check" style="width:40px;height:40px;font-size:18px;flex-shrink:0;">&#10003;</div>' +
             '<div>' +
-              '<h3 style="color:var(--primary);">Dokumen Berhasil Diterbitkan &amp; Diindeks ke KAWAN!</h3>' +
+              '<h3 style="color:var(--primary);">Dokumen Berhasil Diterbitkan di KAWAN!</h3>' +
               '<p class="text-xs muted" style="margin-top:2px;">' +
-                (pubDoc ? esc(pubDoc.title) + ' (' + esc(pubDoc.versionLabel) + ') • ' + (pubDoc.chunks || []).length + ' chunk RAG aktif.' : 'Dokumen aktif di katalog dan pencarian KAWAN.') +
+                (pubDoc ? esc(pubDoc.title) + ' (' + esc(pubDoc.versionLabel) + ') kini aktif di Beranda, Katalog Rujukan, Apa yang Berubah, dan siap ditanyakan ke KAWAN.' : 'Dokumen kini aktif di katalog dan pencarian KAWAN.') +
               '</p>' +
             '</div>' +
           '</div>' +
@@ -4555,14 +4962,89 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     return '' +
       '<div class="hero-box">' +
         '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
-          '<span class="badge badge-green"><span class="b-dot"></span>Kurator Pengetahuan (Mini-RAG)</span>' +
+          '<span class="badge badge-green"><span class="b-dot"></span>Document Controller</span>' +
         '</div>' +
         '<h1>Unggah &amp; Kelola Dokumen</h1>' +
-        '<p class="muted">Simulasi alur unggah dokumen, tinjau hasil ekstraksi &amp; chunking, lalu terbitkan langsung ke Katalog dan indeks tanya-jawab KAWAN.</p>' +
+        '<p class="muted">Unggah dokumen prosedur atau kebijakan terbaru, tinjau ringkasannya, lalu terbitkan agar langsung muncul di Katalog dan dapat ditanyakan ke KAWAN.</p>' +
       '</div>' +
       renderStepper(cur.step || 1) +
       stepContent +
       renderPublishedList(publishedDocs);
+  };
+})();
+
+
+// ===== views/faq.js =====
+// Halaman 6: FAQ Tervalidasi (Menu Utama)
+// Namespace: window.KMViews.renderFaq
+(function () {
+  window.KMViews = window.KMViews || {};
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  window.KMViews.renderFaq = function (state) {
+    var items = (window.KMData && window.KMData.faqItems) || [];
+    var activeUnit = (state && state.faq && state.faq.unitFilter) || "Semua";
+
+    var units = ["Semua"];
+    items.forEach(function (it) {
+      if (it.validatorUnit && units.indexOf(it.validatorUnit) === -1) {
+        units.push(it.validatorUnit);
+      }
+    });
+
+    var filtered = activeUnit === "Semua"
+      ? items
+      : items.filter(function (it) { return it.validatorUnit === activeUnit; });
+
+    var filterChipsHtml = units.map(function (u) {
+      var cls = u === activeUnit ? "chip active" : "chip";
+      return '<button type="button" class="' + cls + '" onclick="KMApp.setFaqFilter(\'' + esc(u) + '\')">' + esc(u) + '</button>';
+    }).join("");
+
+    var cardsHtml = filtered.map(function (it, idx) {
+      return '' +
+        '<div class="card" style="display:flex; flex-direction:column; gap:10px;">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px;">' +
+            '<h3 style="font-size:15px; flex:1; min-width:0;">' + (idx + 1) + '. ' + esc(it.q) + '</h3>' +
+            '<span class="badge badge-green"><span class="b-dot"></span>Tervalidasi</span>' +
+          '</div>' +
+          '<p class="text-sm" style="color:var(--text); line-height:1.6;">' + esc(it.a) + '</p>' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border-light);">' +
+            '<div class="text-xs muted">' +
+              'Divalidasi oleh <strong>' + esc(it.validator) + '</strong> (' + esc(it.validatorUnit) + ') &bull; ' + esc(it.validatedDate) +
+              (it.docRef ? ' &bull; Sumber: <strong>' + esc(it.docRef) + '</strong>' : '') +
+            '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:6px;">' +
+              '<button type="button" class="btn btn-soft btn-sm" onclick="KMApp.askAssistant(' + esc(JSON.stringify(it.q)) + ')">Tanya KAWAN</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="KMApp.openModal(\'pic\', { context: ' + esc(JSON.stringify(it.docRef || it.q)) + ' })">Hubungi PIC</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join("");
+
+    return '' +
+      '<div class="hero-box">' +
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+          '<span class="badge badge-green"><span class="b-dot"></span>FAQ Tervalidasi PIC</span>' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="KMApp.openModal(\'pic\', { context: \'Pertanyaan FAQ Operasional\' })">Tanya PIC Terkait</button>' +
+        '</div>' +
+        '<h1>Pertanyaan Umum (FAQ)</h1>' +
+        '<p class="muted">Daftar pertanyaan yang paling sering muncul beserta jawaban resmi yang telah divalidasi oleh pemilik dokumen masing-masing unit.</p>' +
+      '</div>' +
+      '<div class="chips-wrap" style="justify-content:flex-start; max-width:none;">' +
+        filterChipsHtml +
+      '</div>' +
+      '<div style="display:flex; flex-direction:column; gap:12px;">' +
+        cardsHtml +
+      '</div>';
   };
 })();
 
@@ -5159,6 +5641,10 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     theme: "green",
     readConfirms: {},
     notifReadIds: {},
+    profileMenuOpen: false,
+    faq: {
+      unitFilter: "Semua"
+    },
     auth: {
       loggedIn: false,
       user: null,
@@ -5299,11 +5785,15 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     }
     host.classList.remove("hidden");
 
+    const loginLogoHtml = (window.KMData && window.KMData.brandIconSvg)
+      ? window.KMData.brandIconSvg(28)
+      : "K";
+
     if (state.auth.loading) {
       host.innerHTML = `
         <div class="login-card">
           <div class="login-brand">
-            <div class="login-logo">K</div>
+            <div class="login-logo">${loginLogoHtml}</div>
             <div>
               <h2 style="font-size:18px;color:var(--primary);">KAWAN</h2>
               <p class="text-xs muted" style="margin-top:4px;">Katalog Wawasan &amp; Asisten Pengetahuan</p>
@@ -5327,7 +5817,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     host.innerHTML = `
       <div class="login-card">
         <div class="login-brand">
-          <div class="login-logo">K</div>
+          <div class="login-logo">${loginLogoHtml}</div>
           <div>
             <h1 style="font-size:20px;color:var(--primary);">KAWAN</h1>
             <p class="text-xs muted" style="margin-top:4px;">Katalog Wawasan &amp; Asisten Pengetahuan</p>
@@ -5432,7 +5922,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       state.route = "assistant";
       state.assistant.mode = "home";
       state.assistant.query = "";
-      state.testerHidden = true;
+      state.profileMenuOpen = false;
+    state.testerHidden = true;
       persistSession();
       render();
       const frame = document.getElementById("app-frame");
@@ -5452,6 +5943,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     state.auth.inputUser = "";
     state.auth.error = "";
     state.auth.showPassword = false;
+    state.profileMenuOpen = false;
     state.testerHidden = true;
     state.assistant.thread = [];
     state.assistant.thinking = false;
@@ -5459,6 +5951,11 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     persistSession();
     render();
     showToast("Anda telah keluar dari sesi.");
+  }
+
+  function isDocController() {
+    const u = state.auth.user || KMData.user;
+    return Boolean(u && u.canManageDocs);
   }
 
   function updateHeaderUser() {
@@ -5470,6 +5967,39 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     if (nEl) nEl.textContent = u.name;
     if (rEl) rEl.textContent = u.role;
     if (aEl) aEl.textContent = u.initials;
+    const dn = document.getElementById("dropdown-user-name");
+    const dd = document.getElementById("dropdown-user-division");
+    const dr = document.getElementById("dropdown-user-role-badge");
+    if (dn) dn.textContent = u.name;
+    if (dd) dd.textContent = u.division || "Operasional & Layanan";
+    if (dr) {
+      dr.textContent = u.role;
+      dr.className = u.canManageDocs ? "badge badge-green" : "badge badge-blue";
+    }
+  }
+
+  function syncProfileMenuDom() {
+    const menu = document.getElementById("profile-dropdown-menu");
+    const btn = document.getElementById("profile-trigger-btn");
+    if (menu) menu.classList.toggle("open", Boolean(state.profileMenuOpen));
+    if (btn) btn.setAttribute("aria-expanded", state.profileMenuOpen ? "true" : "false");
+  }
+
+  function toggleProfileMenu(event) {
+    if (event) event.stopPropagation();
+    state.profileMenuOpen = !state.profileMenuOpen;
+    syncProfileMenuDom();
+  }
+
+  function closeProfileMenu() {
+    if (!state.profileMenuOpen) return;
+    state.profileMenuOpen = false;
+    syncProfileMenuDom();
+  }
+
+  function setFaqFilter(unitVal) {
+    state.faq.unitFilter = unitVal || "Semua";
+    render();
   }
 
   function startTimerIfNeeded() {
@@ -5595,7 +6125,16 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       if (params.periodFilter) state.changes.periodFilter = params.periodFilter;
       recordStep(state.changes.sub === "summary" ? "P3(Ringkasan)" : "P3(Daftar)");
     } else if (route === "upload") {
+      if (!isDocController()) {
+        state.route = "assistant";
+        state.assistant.mode = "home";
+        showToast("Akses Unggah Dokumen khusus untuk Document Controller.");
+        render();
+        return;
+      }
       recordStep("U(Kurator)");
+    } else if (route === "faq") {
+      recordStep("FAQ");
     }
 
     render();
@@ -6217,6 +6756,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       catalog: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
       detail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
       changes: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+      faq: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
       upload: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
     };
     const items = [
@@ -6224,8 +6764,11 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
       { id: "catalog", label: "Katalog Rujukan", short: "Katalog" },
       { id: "detail", label: "Dokumen", short: "Dokumen" },
       { id: "changes", label: "Apa yang Berubah", short: "Perubahan" },
-      { id: "upload", label: "Unggah Dokumen", short: "Unggah" }
+      { id: "faq", label: "FAQ", short: "FAQ" }
     ];
+    if (isDocController()) {
+      items.push({ id: "upload", label: "Unggah Dokumen", short: "Unggah" });
+    }
     const sideNav = document.getElementById("sidebar-nav");
     if (sideNav) {
       sideNav.innerHTML = items.map(it => `
@@ -6272,6 +6815,7 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
 
     applyTheme();
     updateHeaderUser();
+    syncProfileMenuDom();
     updateNotifBadge();
     renderTesterBar();
     renderNav();
@@ -6286,6 +6830,8 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
         mainEl.innerHTML = window.KMViews.renderDetailDokumen(state, window.KMApp);
       } else if (state.route === "changes") {
         mainEl.innerHTML = window.KMViews.renderApaYangBerubah(state, window.KMApp);
+      } else if (state.route === "faq" && window.KMViews.renderFaq) {
+        mainEl.innerHTML = window.KMViews.renderFaq(state, window.KMApp);
       } else if (state.route === "upload" && window.KMViews.renderKelolaDokumen) {
         mainEl.innerHTML = window.KMViews.renderKelolaDokumen(state, window.KMApp);
       }
@@ -6293,8 +6839,11 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     renderModalOnly();
   }
 
-  // Event delegation for data-action buttons (citations, etc.)
+  // Close profile dropdown when clicking outside
   document.addEventListener("click", function (e) {
+    if (state.profileMenuOpen && !e.target.closest("#profile-dropdown-wrap")) {
+      closeProfileMenu();
+    }
     const target = e.target.closest("[data-action]");
     if (!target) return;
     const act = target.getAttribute("data-action");
@@ -6344,6 +6893,10 @@ window.KMViews.renderApaYangBerubah = function (state, app) {
     deletePublishedDoc,
     askAboutPublishedDoc,
     setTheme,
+    isDocController,
+    toggleProfileMenu,
+    closeProfileMenu,
+    setFaqFilter,
     getAllNotifications,
     getUnreadNotifCount,
     markNotifRead,
